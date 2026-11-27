@@ -167,6 +167,9 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteScienceDirect": {
+    "message": "ScienceDirect の図のキャプション"
+  },
   "siteQuartoMath": {
     "message": "Quarto 教材の数式"
   },

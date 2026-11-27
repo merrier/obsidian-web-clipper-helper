@@ -167,6 +167,9 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteScienceDirect": {
+    "message": "ScienceDirect 圖說"
+  },
   "siteQuartoMath": {
     "message": "Quarto 教材公式"
   },

@@ -167,6 +167,9 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteScienceDirect": {
+    "message": "ScienceDirect 그림 설명"
+  },
   "siteQuartoMath": {
     "message": "Quarto 교재 수식"
   },

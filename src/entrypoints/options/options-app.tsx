@@ -196,6 +196,18 @@ export function OptionsApp() {
               <small>learningstatisticswithr.com</small>
             </span>
           </label>
+
+          <label className="site-option">
+            <input
+              type="checkbox"
+              checked={isSiteEnabled(formValues.enabledSites, 'scienceDirect')}
+              onChange={(event) => setSiteEnabled('scienceDirect', event.target.checked)}
+            />
+            <span>
+              <strong>{t('siteScienceDirect')}</strong>
+              <small>sciencedirect.com/science/article/...</small>
+            </span>
+          </label>
         </section>
 
         <section className="settings-section" aria-labelledby="global-processing-title">
