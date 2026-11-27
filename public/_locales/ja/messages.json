@@ -167,6 +167,9 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteQuartoMath": {
+    "message": "Quarto 教材の数式"
+  },
   "siteClaudeDocs": {
     "message": "Claude Code ドキュメント"
   },

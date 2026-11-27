@@ -167,6 +167,9 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteQuartoMath": {
+    "message": "Quarto textbook math"
+  },
   "siteClaudeDocs": {
     "message": "Claude Code Docs"
   },

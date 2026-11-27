@@ -167,6 +167,9 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteQuartoMath": {
+    "message": "Quarto 교재 수식"
+  },
   "siteClaudeDocs": {
     "message": "Claude Code 문서"
   },

@@ -184,6 +184,18 @@ export function OptionsApp() {
               <small>code.claude.com/docs/...</small>
             </span>
           </label>
+
+          <label className="site-option">
+            <input
+              type="checkbox"
+              checked={isSiteEnabled(formValues.enabledSites, 'quartoMath')}
+              onChange={(event) => setSiteEnabled('quartoMath', event.target.checked)}
+            />
+            <span>
+              <strong>{t('siteQuartoMath')}</strong>
+              <small>learningstatisticswithr.com</small>
+            </span>
+          </label>
         </section>
 
         <section className="settings-section" aria-labelledby="global-processing-title">
