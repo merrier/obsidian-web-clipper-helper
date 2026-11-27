@@ -167,6 +167,9 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteClaudeDocs": {
+    "message": "Claude Code 文档"
+  },
   "siteZhihu": {
     "message": "知乎回答"
   },

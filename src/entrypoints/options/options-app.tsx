@@ -172,6 +172,18 @@ export function OptionsApp() {
               <small>zhihu.com/question/.../answer/...</small>
             </span>
           </label>
+
+          <label className="site-option">
+            <input
+              type="checkbox"
+              checked={isSiteEnabled(formValues.enabledSites, 'claudeDocs')}
+              onChange={(event) => setSiteEnabled('claudeDocs', event.target.checked)}
+            />
+            <span>
+              <strong>{t('siteClaudeDocs')}</strong>
+              <small>code.claude.com/docs/...</small>
+            </span>
+          </label>
         </section>
 
         <section className="settings-section" aria-labelledby="global-processing-title">

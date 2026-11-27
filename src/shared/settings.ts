@@ -21,7 +21,7 @@ export interface SettingsFormValues {
   enabledGlobalProcessors: GlobalProcessorId[];
 }
 
-const AUTO_ENABLE_NEW_SITE_IDS: EnhancedSiteId[] = ['bytetech', 'feishu', 'zhihu'];
+const AUTO_ENABLE_NEW_SITE_IDS: EnhancedSiteId[] = ['bytetech', 'feishu', 'zhihu', 'claudeDocs'];
 const AUTO_ENABLE_NEW_GLOBAL_PROCESSOR_IDS: GlobalProcessorId[] = ['markdownLinks'];
 
 export const DEFAULT_SETTINGS: SettingsFormValues = {

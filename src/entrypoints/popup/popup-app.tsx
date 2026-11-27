@@ -393,7 +393,7 @@ function createPageStatus(enhancementStatus: EnhancementStatus | null): StatusSt
   return {
     kind: 'ready',
     label: t('siteEnhancerActive', getSiteLabel(enhancementStatus.site)),
-    detail: enhancementStatus.site === 'zhihu' ? undefined : t('imagesNormalized', [
+    detail: (enhancementStatus.site === 'zhihu' || enhancementStatus.site === 'claudeDocs') ? undefined : t('imagesNormalized', [
       String(enhancementStatus.normalizedImageCount),
       String(enhancementStatus.imageCount),
     ]),
@@ -408,6 +408,8 @@ function getSiteLabel(site: EnhancementStatus['site']): string {
   if (site === 'bytetech') {
     return t('siteByteTechShort');
   }
+
+  if (site === 'claudeDocs') return t('siteClaudeDocs');
 
   if (site === 'zhihu') return t('siteZhihu');
 
