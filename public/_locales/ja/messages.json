@@ -167,6 +167,9 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteZhihu": {
+    "message": "知乎の回答"
+  },
   "siteFeishu": {
     "message": "Feishu ドキュメント"
   },

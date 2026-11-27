@@ -6,11 +6,11 @@ describe('settings helpers', () => {
   it('normalizes enabled sites and removes unknown values', () => {
     expect(
       normalizeSettings({
-        enabledSites: ['wechat', 'unknown', 'wechat', 'bytetech', 'feishu'],
+        enabledSites: ['wechat', 'unknown', 'wechat', 'bytetech', 'feishu', 'zhihu'],
       }),
     ).toEqual({
-      enabledSites: ['wechat', 'bytetech', 'feishu'],
-      knownSiteIds: ['wechat', 'bytetech', 'feishu'],
+      enabledSites: ['wechat', 'bytetech', 'feishu', 'zhihu'],
+      knownSiteIds: ['wechat', 'bytetech', 'feishu', 'zhihu'],
       enabledGlobalProcessors: ['markdownLinks'],
       knownGlobalProcessorIds: ['markdownLinks'],
     });
@@ -22,8 +22,8 @@ describe('settings helpers', () => {
         enabledSites: ['wechat'],
       }),
     ).toEqual({
-      enabledSites: ['wechat', 'bytetech', 'feishu'],
-      knownSiteIds: ['wechat', 'bytetech', 'feishu'],
+      enabledSites: ['wechat', 'bytetech', 'feishu', 'zhihu'],
+      knownSiteIds: ['wechat', 'bytetech', 'feishu', 'zhihu'],
       enabledGlobalProcessors: ['markdownLinks'],
       knownGlobalProcessorIds: ['markdownLinks'],
     });
@@ -33,13 +33,13 @@ describe('settings helpers', () => {
     expect(
       normalizeSettings({
         enabledSites: ['wechat'],
-        knownSiteIds: ['wechat', 'bytetech', 'feishu'],
+        knownSiteIds: ['wechat', 'bytetech', 'feishu', 'zhihu'],
         enabledGlobalProcessors: [],
         knownGlobalProcessorIds: ['markdownLinks'],
       }),
     ).toEqual({
       enabledSites: ['wechat'],
-      knownSiteIds: ['wechat', 'bytetech', 'feishu'],
+      knownSiteIds: ['wechat', 'bytetech', 'feishu', 'zhihu'],
       enabledGlobalProcessors: [],
       knownGlobalProcessorIds: ['markdownLinks'],
     });
@@ -52,8 +52,8 @@ describe('settings helpers', () => {
         knownSiteIds: ['wechat', 'bytetech'],
       }),
     ).toEqual({
-      enabledSites: ['wechat', 'feishu'],
-      knownSiteIds: ['wechat', 'bytetech', 'feishu'],
+      enabledSites: ['wechat', 'feishu', 'zhihu'],
+      knownSiteIds: ['wechat', 'bytetech', 'feishu', 'zhihu'],
       enabledGlobalProcessors: ['markdownLinks'],
       knownGlobalProcessorIds: ['markdownLinks'],
     });
@@ -69,7 +69,7 @@ describe('settings helpers', () => {
       ),
     ).toEqual({
       enabledSites: ['wechat'],
-      knownSiteIds: ['wechat', 'bytetech', 'feishu'],
+      knownSiteIds: ['wechat', 'bytetech', 'feishu', 'zhihu'],
       enabledGlobalProcessors: [],
       knownGlobalProcessorIds: ['markdownLinks'],
     });
@@ -78,13 +78,13 @@ describe('settings helpers', () => {
   it('converts optional settings to form values', () => {
     expect(
       settingsToFormValues({
-        enabledSites: ['wechat', 'bytetech', 'feishu'],
-        knownSiteIds: ['wechat', 'bytetech', 'feishu'],
+        enabledSites: ['wechat', 'bytetech', 'feishu', 'zhihu'],
+        knownSiteIds: ['wechat', 'bytetech', 'feishu', 'zhihu'],
         enabledGlobalProcessors: ['markdownLinks'],
         knownGlobalProcessorIds: ['markdownLinks'],
       }),
     ).toEqual({
-      enabledSites: ['wechat', 'bytetech', 'feishu'],
+      enabledSites: ['wechat', 'bytetech', 'feishu', 'zhihu'],
       enabledGlobalProcessors: ['markdownLinks'],
     });
   });

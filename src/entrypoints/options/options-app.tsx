@@ -160,6 +160,18 @@ export function OptionsApp() {
               <small>feishu.cn/docx|wiki..., larkoffice.com/docx|wiki...</small>
             </span>
           </label>
+
+          <label className="site-option">
+            <input
+              type="checkbox"
+              checked={isSiteEnabled(formValues.enabledSites, 'zhihu')}
+              onChange={(event) => setSiteEnabled('zhihu', event.target.checked)}
+            />
+            <span>
+              <strong>{t('siteZhihu')}</strong>
+              <small>zhihu.com/question/.../answer/...</small>
+            </span>
+          </label>
         </section>
 
         <section className="settings-section" aria-labelledby="global-processing-title">

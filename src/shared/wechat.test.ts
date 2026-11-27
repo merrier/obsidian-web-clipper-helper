@@ -14,6 +14,25 @@ const ARTICLE_URL =
   'https://mp.weixin.qq.com/s?__biz=MzE5ODY5MDU4Mw==&mid=2247484318&idx=1&sn=example';
 
 describe('WeChat article enhancement', () => {
+  it('removes invisible border widths for clipping and restores the original styling', () => {
+    const style = 'display: block; border-style: none; border-width: 3px;';
+    const doc = createDocument(`<div id="js_content">
+      <figure><img src="/a" style="${style}"><figcaption>image.png</figcaption></figure>
+      <img src="/b" style="border: 3px solid black">
+    </div>`);
+    const [image, bordered] = doc.querySelectorAll('img');
+    // jsdom drops the explicit 'none' value when parsing border-style.
+    Object.defineProperty(image.style, 'borderStyle', { get: () => 'none' });
+
+    enhanceWeChatArticle(doc, ARTICLE_URL);
+    enhanceWeChatArticle(doc, ARTICLE_URL);
+    expect(image.style.borderWidth).toBe('');
+    expect(image.style.display).toBe('block');
+    expect(bordered.style.borderWidth).toBe('3px');
+    restoreWeChatEnhancement(doc);
+    expect(image.getAttribute('style')).toBe(style);
+  });
+
   it('detects WeChat article URLs', () => {
     expect(isWeChatArticleUrl(ARTICLE_URL)).toBe(true);
     expect(isWeChatArticleUrl('https://mp.weixin.qq.com/s/example')).toBe(true);

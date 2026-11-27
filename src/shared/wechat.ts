@@ -9,6 +9,7 @@ const ORIGINAL_SRCSET_ATTR = 'data-obsidian-clipper-extended-original-srcset';
 const ORIGINAL_LOADING_ATTR = 'data-obsidian-clipper-extended-original-loading';
 const ORIGINAL_ALT_ATTR = 'data-obsidian-clipper-extended-original-alt';
 const ORIGINAL_WIDTH_ATTR = 'data-obsidian-clipper-extended-original-width';
+const ORIGINAL_STYLE_ATTR = 'data-obsidian-clipper-extended-original-style';
 const ORIGINAL_HEIGHT_ATTR = 'data-obsidian-clipper-extended-original-height';
 const UNWRAPPED_CODE_IMAGE_ATTR = 'data-obsidian-clipper-extended-unwrapped-code-image';
 const UNWRAPPED_CODE_TEXT_ATTR = 'data-obsidian-clipper-extended-unwrapped-code-text';
@@ -124,6 +125,7 @@ export function restoreWeChatEnhancement(doc: Document = document): void {
     restoreAttribute(image, 'alt', ORIGINAL_ALT_ATTR);
     restoreAttribute(image, 'width', ORIGINAL_WIDTH_ATTR);
     restoreAttribute(image, 'height', ORIGINAL_HEIGHT_ATTR);
+    restoreAttribute(image, 'style', ORIGINAL_STYLE_ATTR);
     image.removeAttribute(NORMALIZED_SRC_ATTR);
   });
 
@@ -208,6 +210,11 @@ function normalizeWeChatImage(image: HTMLImageElement, baseUrl: string): boolean
   setAttributeIfChanged(image, 'loading', 'eager');
   ensureImageAltText(image, source);
   ensureImageDimensions(image);
+  // Web Clipper can read a small border-width as the image width and discard it.
+  if (image.style.borderStyle === 'none' && image.style.borderWidth) {
+    preserveOriginalAttribute(image, 'style', ORIGINAL_STYLE_ATTR);
+    image.style.removeProperty('border-width');
+  }
   removeAttributeIfPresent(image, 'srcset');
   setAttributeIfChanged(image, NORMALIZED_SRC_ATTR, source);
 

@@ -1,5 +1,5 @@
 import type { PageSnapshot } from './page-snapshot';
-import type { EnhancementStatus } from './site-enhancements';
+import { isEnhancedSiteId, type EnhancementStatus } from './site-enhancements';
 
 export type MessageSource = 'popup' | 'options';
 
@@ -104,7 +104,7 @@ export function isPageSnapshotResponse(value: unknown): value is PageSnapshotRes
 function isEnhancementStatus(value: unknown): value is EnhancementStatus {
   return (
     isRecord(value) &&
-    (value.site === null || value.site === 'wechat' || value.site === 'bytetech' || value.site === 'feishu') &&
+    (value.site === null || isEnhancedSiteId(value.site)) &&
     typeof value.enabled === 'boolean' &&
     typeof value.active === 'boolean' &&
     typeof value.imageCount === 'number' &&
