@@ -208,6 +208,18 @@ export function OptionsApp() {
               <small>sciencedirect.com/science/article/...</small>
             </span>
           </label>
+
+          <label className="site-option">
+            <input
+              type="checkbox"
+              checked={isSiteEnabled(formValues.enabledSites, 'xiaohongshu')}
+              onChange={(event) => setSiteEnabled('xiaohongshu', event.target.checked)}
+            />
+            <span>
+              <strong>{t('siteXiaohongshu')}</strong>
+              <small>xiaohongshu.com</small>
+            </span>
+          </label>
         </section>
 
         <section className="settings-section" aria-labelledby="global-processing-title">

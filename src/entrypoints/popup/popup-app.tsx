@@ -409,6 +409,8 @@ function getSiteLabel(site: EnhancementStatus['site']): string {
     return t('siteByteTechShort');
   }
 
+  if (site === 'xiaohongshu') return t('siteXiaohongshu');
+
   if (site === 'scienceDirect') return t('siteScienceDirect');
 
   if (site === 'quartoMath') return t('siteQuartoMath');
