@@ -167,6 +167,21 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteDouyin": {
+    "message": "더우인 동영상 AI 요약"
+  },
+  "douyinWaiting": {
+    "message": "AI 요약을 기다리는 중…"
+  },
+  "douyinUnavailable": {
+    "message": "이 동영상에는 AI 요약이 없습니다"
+  },
+  "douyinTimeout": {
+    "message": "요약 대기 시간이 초과되었습니다. 다시 시도하세요"
+  },
+  "douyinChanged": {
+    "message": "동영상이 변경되어 취소했습니다"
+  },
   "siteXiaohongshu": {
     "message": "샤오홍슈 사진 게시물"
   },

@@ -167,6 +167,21 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteDouyin": {
+    "message": "抖音動画の AI 要約"
+  },
+  "douyinWaiting": {
+    "message": "AI 要約を待っています…"
+  },
+  "douyinUnavailable": {
+    "message": "この動画では AI 要約を利用できません"
+  },
+  "douyinTimeout": {
+    "message": "AI 要約がタイムアウトしました。再試行してください"
+  },
+  "douyinChanged": {
+    "message": "動画が切り替わったため中止しました"
+  },
   "siteXiaohongshu": {
     "message": "小紅書の画像投稿"
   },

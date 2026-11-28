@@ -1,4 +1,4 @@
-export const ENHANCED_SITE_IDS = ['wechat', 'bytetech', 'feishu', 'zhihu', 'claudeDocs', 'quartoMath', 'scienceDirect', 'xiaohongshu'] as const;
+export const ENHANCED_SITE_IDS = ['wechat', 'bytetech', 'feishu', 'zhihu', 'claudeDocs', 'quartoMath', 'scienceDirect', 'xiaohongshu', 'douyin'] as const;
 
 export type EnhancedSiteId = (typeof ENHANCED_SITE_IDS)[number];
 

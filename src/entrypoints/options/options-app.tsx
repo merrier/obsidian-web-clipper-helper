@@ -220,6 +220,18 @@ export function OptionsApp() {
               <small>xiaohongshu.com</small>
             </span>
           </label>
+
+          <label className="site-option">
+            <input
+              type="checkbox"
+              checked={isSiteEnabled(formValues.enabledSites, 'douyin')}
+              onChange={(event) => setSiteEnabled('douyin', event.target.checked)}
+            />
+            <span>
+              <strong>{t('siteDouyin')}</strong>
+              <small>douyin.com</small>
+            </span>
+          </label>
         </section>
 
         <section className="settings-section" aria-labelledby="global-processing-title">

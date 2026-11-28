@@ -8,7 +8,7 @@ import {
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 
 import {
@@ -23,6 +23,8 @@ import { normalizePageSnapshot, type PageSnapshot } from '../../shared/page-snap
 import type { EnhancementStatus } from '../../shared/site-enhancements';
 import { canSnapshotUrl } from '../../shared/url';
 import { createFeedbackIssueUrl } from '../../shared/feedback';
+import { captureDouyinSummary, douyinCaptureTarget } from '../../shared/douyin';
+import { getSettings } from '../../shared/storage';
 import { t } from '../../shared/i18n';
 
 type StatusKind = 'idle' | 'loading' | 'ready' | 'blocked' | 'error';
@@ -70,9 +72,13 @@ export function PopupApp() {
     ]);
   }, []);
 
+  const started = useRef(false);
   useEffect(() => {
     document.title = t('popupDocumentTitle');
-    void refresh();
+    if (!started.current) {
+      started.current = true;
+      void refresh();
+    }
   }, [refresh]);
 
   const snapshotRows = useMemo(
@@ -316,6 +322,17 @@ async function readCurrentTab(
         label: t('unsupportedPage'),
         detail: activeTab.url ?? t('tabHasNoReadableUrl'),
       });
+      return;
+    }
+
+    const douyinTarget = activeTab.url && douyinCaptureTarget(new URL(activeTab.url));
+    if (douyinTarget && (await getSettings()).enabledSites.includes('douyin')) {
+      setStatus({ kind: 'loading', label: t('douyinWaiting') });
+      const [capture] = await browser.scripting.executeScript({
+        target: { tabId: activeTab.id }, func: captureDouyinSummary, args: [douyinTarget],
+      });
+      if (capture?.result === 'ready') window.close();
+      else setStatus({ kind: 'error', label: t(capture?.result || 'douyinUnavailable') });
       return;
     }
 

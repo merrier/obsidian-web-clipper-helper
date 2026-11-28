@@ -167,6 +167,21 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteDouyin": {
+    "message": "抖音影片 AI 摘要"
+  },
+  "douyinWaiting": {
+    "message": "正在等待抖音 AI 摘要…"
+  },
+  "douyinUnavailable": {
+    "message": "目前影片沒有可用的 AI 摘要入口"
+  },
+  "douyinTimeout": {
+    "message": "等待 AI 摘要完成逾時，請重試"
+  },
+  "douyinChanged": {
+    "message": "影片已切換，本次剪藏已取消"
+  },
   "siteXiaohongshu": {
     "message": "小紅書圖文筆記"
   },

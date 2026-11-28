@@ -167,6 +167,21 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteDouyin": {
+    "message": "Douyin video AI summaries"
+  },
+  "douyinWaiting": {
+    "message": "Waiting for the Douyin AI summary…"
+  },
+  "douyinUnavailable": {
+    "message": "AI summary is unavailable for this video"
+  },
+  "douyinTimeout": {
+    "message": "The AI summary timed out. Try again."
+  },
+  "douyinChanged": {
+    "message": "Video changed. Capture canceled."
+  },
   "siteXiaohongshu": {
     "message": "Xiaohongshu photo notes"
   },
