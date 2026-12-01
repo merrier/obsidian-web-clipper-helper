@@ -83,18 +83,6 @@
   "reportMarkdownIssue": {
     "message": "Markdown の問題を報告"
   },
-  "additionalNotes": {
-    "message": "補足メモ"
-  },
-  "feedbackPlaceholder": {
-    "message": "欠落または誤った Markdown の詳細を任意で入力"
-  },
-  "openGitHubIssue": {
-    "message": "GitHub Issue を開く"
-  },
-  "currentPageUrlUnavailable": {
-    "message": "現在のページ URL を取得できません。"
-  },
   "backgroundConnected": {
     "message": "バックグラウンドに接続済み"
   },
@@ -170,6 +158,12 @@
   "siteDouyin": {
     "message": "抖音動画の AI 要約"
   },
+  "douyinSummaryHeading": {
+    "message": "抖音の AI 要約"
+  },
+  "closeClipperPanel": {
+    "message": "クリップパネルを閉じる"
+  },
   "douyinWaiting": {
     "message": "AI 要約を待っています…"
   },
@@ -233,16 +227,46 @@
   "unknownError": {
     "message": "不明なエラー"
   },
-  "douyinSummaryHeading": {
-    "message": "抖音の AI 要約"
-  },
-  "closeClipperPanel": {
-    "message": "クリップパネルを閉じる"
-  },
   "pageChanged": {
     "message": "ページが変わりました。もう一度クリックしてください。"
   },
   "panelAlreadyOpen": {
     "message": "クリップパネルが開いています。"
+  },
+  "feedbackBody": {
+    "message": "ご意見（必須）"
+  },
+  "feedbackContact": {
+    "message": "メールアドレスまたは電話番号（任意）"
+  },
+  "feedbackSend": {
+    "message": "フィードバックをメールで送る"
+  },
+  "feedbackSending": {
+    "message": "送信中…"
+  },
+  "feedbackSent": {
+    "message": "メールサービスが受け付けました。"
+  },
+  "feedbackPending": {
+    "message": "配信状況を確認中です。同じ下書きで再確認できます。"
+  },
+  "feedbackInvalid": {
+    "message": "本文を入力し、連絡先には有効なメールか電話番号を入力するか空欄にしてください。"
+  },
+  "feedbackRate": {
+    "message": "しばらくしてからお試しください。"
+  },
+  "feedbackConfiguration": {
+    "message": "メールサービスが設定されていません。"
+  },
+  "feedbackFailed": {
+    "message": "メール配信に失敗しました。再試行してください。"
+  },
+  "feedbackUnknown": {
+    "message": "配信結果を確認できません。同じ下書きで再試行してください。"
+  },
+  "feedbackDiagnostics": {
+    "message": "メールに含まれる診断情報"
   }
 }

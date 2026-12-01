@@ -1,7 +1,7 @@
 import {
   AlertCircle,
   CheckCircle2,
-  ExternalLink,
+  Mail,
   FileText,
   LoaderCircle,
   MessageSquare,
@@ -22,7 +22,7 @@ import {
 import { normalizePageSnapshot, type PageSnapshot } from '../../shared/page-snapshot';
 import type { EnhancementStatus } from '../../shared/site-enhancements';
 import { canSnapshotUrl } from '../../shared/url';
-import { createFeedbackIssueUrl } from '../../shared/feedback';
+import { submitFeedback, type FeedbackDraft } from '../../shared/feedback';
 import { openClipperForPage, douyinCaptureTarget } from '../../shared/douyin';
 import { getSettings } from '../../shared/storage';
 import { t } from '../../shared/i18n';
@@ -50,7 +50,6 @@ export function PopupApp() {
   const [pageStatus, setPageStatus] = useState<StatusState>(INITIAL_PAGE_STATE);
   const [snapshot, setSnapshot] = useState<PageSnapshot | null>(null);
   const [enhancementStatus, setEnhancementStatus] = useState<EnhancementStatus | null>(null);
-  const extensionVersion = useMemo(() => browser.runtime.getManifest().version, []);
 
   const isRefreshing = runtimeStatus.kind === 'loading' || pageStatus.kind === 'loading';
 
@@ -132,11 +131,7 @@ export function PopupApp() {
         </dl>
       </section>
 
-      <FeedbackPanel
-        snapshot={snapshot}
-        enhancementStatus={enhancementStatus}
-        extensionVersion={extensionVersion}
-      />
+      <FeedbackPanel enhancement={enhancementStatus} />
     </main>
   );
 }
@@ -180,72 +175,80 @@ function EnhancementPanel({ status }: { status: EnhancementStatus }) {
   );
 }
 
-function FeedbackPanel({
-  snapshot,
-  enhancementStatus,
-  extensionVersion,
-}: {
-  snapshot: PageSnapshot | null;
-  enhancementStatus: EnhancementStatus | null;
-  extensionVersion: string;
-}) {
-  const [notes, setNotes] = useState('');
-  const [error, setError] = useState('');
-  const pageUrl = snapshot?.url.trim() ?? '';
-  const isDisabled = !pageUrl;
+const draftKey = 'email-feedback-draft';
 
-  const openIssue = async () => {
-    if (!snapshot || !pageUrl) {
-      setError(t('currentPageUrlUnavailable'));
-      return;
-    }
+function emptyDraft(): FeedbackDraft {
+  return { id: crypto.randomUUID(), body: '', contact: '' };
+}
 
-    try {
-      const issueUrl = createFeedbackIssueUrl({
-        pageTitle: snapshot.title,
-        pageUrl,
-        extensionVersion,
-        enhancementStatus,
-        notes,
-      });
+function FeedbackPanel({ enhancement }: { enhancement: EnhancementStatus | null }) {
+  const [draft, setDraft] = useState<FeedbackDraft>(() => {
+    const saved = localStorage.getItem(draftKey);
+    return saved ? JSON.parse(saved) : emptyDraft();
+  });
+  const [sending, setSending] = useState(false);
+  const [status, setStatus] = useState('');
+  const inFlight = useRef(false);
 
-      await browser.tabs.create({ url: issueUrl });
-      setError('');
-    } catch (submitError) {
-      setError(getErrorMessage(submitError));
-    }
+  const diagnostics = draft.diagnostics ?? {
+    version: browser.runtime.getManifest().version,
+    userAgent: navigator.userAgent,
+    language: browser.i18n.getUILanguage(),
+    enhancement: enhancement?.site
+      ? [enhancement.site, enhancement.enabled ? 'enabled' : 'disabled', enhancement.active ? 'active' : 'inactive'].join(' / ')
+      : undefined,
   };
 
+  function edit(field: 'body' | 'contact', value: string) {
+    const next = { ...draft, [field]: value, id: crypto.randomUUID(), diagnostics: undefined };
+    setDraft(next);
+    localStorage.setItem(draftKey, JSON.stringify(next));
+    setStatus('');
+  }
+
+  async function send(event: React.FormEvent) {
+    event.preventDefault();
+    if (inFlight.current || !draft.body.trim()) return;
+    inFlight.current = true;
+    setSending(true);
+    const submission = { ...draft, diagnostics };
+    setDraft(submission);
+    localStorage.setItem(draftKey, JSON.stringify(submission));
+    const result = await submitFeedback(submission);
+    setStatus(result);
+    setSending(false);
+    inFlight.current = false;
+    if (result === 'feedbackSent') {
+      localStorage.removeItem(draftKey);
+      setDraft(emptyDraft());
+    }
+  }
+
   return (
-    <section className="feedback-panel" aria-label={t('reportMarkdownIssue')}>
+    <section className="feedback-panel" aria-labelledby="feedback-title">
       <div className="section-title">
         <MessageSquare size={17} />
-        <h2>{t('reportMarkdownIssue')}</h2>
+        <h2 id="feedback-title">{t('reportMarkdownIssue')}</h2>
       </div>
-      <div className="feedback-form">
-        <label htmlFor="feedback-notes">{t('additionalNotes')}</label>
-        <textarea
-          id="feedback-notes"
-          className="feedback-textarea"
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-          placeholder={t('feedbackPlaceholder')}
-          rows={4}
-        />
-        <button
-          className="primary-button"
-          type="button"
-          onClick={() => void openIssue()}
-          disabled={isDisabled}
-        >
-          <ExternalLink size={16} />
-          <span>{t('openGitHubIssue')}</span>
+      <form className="feedback-form" onSubmit={send}>
+        <label htmlFor="feedback-notes">{t('feedbackBody')}</label>
+        <textarea id="feedback-notes" className="feedback-textarea" rows={4} required
+          maxLength={5000} disabled={sending} value={draft.body}
+          onChange={event => edit('body', event.target.value)} />
+        <label htmlFor="feedback-contact">{t('feedbackContact')}</label>
+        <input id="feedback-contact" type="text" maxLength={254} disabled={sending}
+          value={draft.contact} onChange={event => edit('contact', event.target.value)} />
+        <details>
+          <summary>{t('feedbackDiagnostics')}</summary>
+          <p>{t('extensionShortName')} {diagnostics.version} · {diagnostics.language}</p>
+          <p>UA: {diagnostics.userAgent}</p>
+          {diagnostics.enhancement && <p>{t('enhancementTitle')} · {diagnostics.enhancement}</p>}
+        </details>
+        <button className="primary-button" type="submit" disabled={sending || !draft.body.trim()}>
+          <Mail size={16} /><span>{t(sending ? 'feedbackSending' : 'feedbackSend')}</span>
         </button>
-        {isDisabled ? (
-          <p className="feedback-status">{t('currentPageUrlUnavailable')}</p>
-        ) : null}
-        {error ? <p className="feedback-status error">{error}</p> : null}
-      </div>
+        {status && <p role="status" className="feedback-status">{t(status)}</p>}
+      </form>
     </section>
   );
 }

@@ -83,18 +83,6 @@
   "reportMarkdownIssue": {
     "message": "Report Markdown Issue"
   },
-  "additionalNotes": {
-    "message": "Additional notes"
-  },
-  "feedbackPlaceholder": {
-    "message": "Optional details about the missing or incorrect markdown"
-  },
-  "openGitHubIssue": {
-    "message": "Open GitHub Issue"
-  },
-  "currentPageUrlUnavailable": {
-    "message": "Current page URL unavailable."
-  },
   "backgroundConnected": {
     "message": "Background connected"
   },
@@ -170,6 +158,12 @@
   "siteDouyin": {
     "message": "Douyin video AI summaries"
   },
+  "douyinSummaryHeading": {
+    "message": "Douyin AI summary"
+  },
+  "closeClipperPanel": {
+    "message": "Close clipping panel"
+  },
   "douyinWaiting": {
     "message": "Waiting for the Douyin AI summary…"
   },
@@ -233,16 +227,46 @@
   "unknownError": {
     "message": "Unknown error"
   },
-  "douyinSummaryHeading": {
-    "message": "Douyin AI summary"
-  },
-  "closeClipperPanel": {
-    "message": "Close clipping panel"
-  },
   "pageChanged": {
     "message": "The page changed. Click the helper again."
   },
   "panelAlreadyOpen": {
     "message": "The clipping panel is open."
+  },
+  "feedbackBody": {
+    "message": "Feedback (required)"
+  },
+  "feedbackContact": {
+    "message": "Email or phone (optional)"
+  },
+  "feedbackSend": {
+    "message": "Send feedback by email"
+  },
+  "feedbackSending": {
+    "message": "Sending…"
+  },
+  "feedbackSent": {
+    "message": "Feedback accepted for email delivery."
+  },
+  "feedbackPending": {
+    "message": "Delivery is pending verification. Keep this draft to check again."
+  },
+  "feedbackInvalid": {
+    "message": "Enter feedback and a valid email or phone, or leave contact blank."
+  },
+  "feedbackRate": {
+    "message": "Too many requests. Try again later."
+  },
+  "feedbackConfiguration": {
+    "message": "The feedback email service is not configured."
+  },
+  "feedbackFailed": {
+    "message": "Email delivery failed. Please retry."
+  },
+  "feedbackUnknown": {
+    "message": "Delivery could not be confirmed. Retry this draft to check."
+  },
+  "feedbackDiagnostics": {
+    "message": "Diagnostic information included in the email"
   }
 }

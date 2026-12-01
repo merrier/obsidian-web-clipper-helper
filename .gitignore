@@ -12,3 +12,6 @@ store-assets/videos/.voice-cache.json
 store-assets/videos/audio/
 store-assets/videos/voice-samples/
 store-assets/videos/*-silent.mp4
+
+server/__pycache__/
+*.sqlite3

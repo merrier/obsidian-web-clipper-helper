@@ -83,18 +83,6 @@
   "reportMarkdownIssue": {
     "message": "反馈 Markdown 问题"
   },
-  "additionalNotes": {
-    "message": "补充说明"
-  },
-  "feedbackPlaceholder": {
-    "message": "可填写缺失或错误 Markdown 的细节"
-  },
-  "openGitHubIssue": {
-    "message": "打开 GitHub Issue"
-  },
-  "currentPageUrlUnavailable": {
-    "message": "当前页面 URL 不可用。"
-  },
   "backgroundConnected": {
     "message": "后台已连接"
   },
@@ -170,6 +158,12 @@
   "siteDouyin": {
     "message": "抖音视频 AI 总结"
   },
+  "douyinSummaryHeading": {
+    "message": "抖音 AI 总结"
+  },
+  "closeClipperPanel": {
+    "message": "关闭剪藏面板"
+  },
   "douyinWaiting": {
     "message": "正在等待抖音 AI 总结…"
   },
@@ -233,16 +227,46 @@
   "unknownError": {
     "message": "未知错误"
   },
-  "douyinSummaryHeading": {
-    "message": "抖音 AI 总结"
-  },
-  "closeClipperPanel": {
-    "message": "关闭剪藏面板"
-  },
   "pageChanged": {
     "message": "页面已切换，请重新点击助手。"
   },
   "panelAlreadyOpen": {
     "message": "剪藏面板已打开。"
+  },
+  "feedbackBody": {
+    "message": "反馈内容（必填）"
+  },
+  "feedbackContact": {
+    "message": "邮箱或电话（选填）"
+  },
+  "feedbackSend": {
+    "message": "发送反馈邮件"
+  },
+  "feedbackSending": {
+    "message": "正在发送…"
+  },
+  "feedbackSent": {
+    "message": "邮件服务已受理反馈。"
+  },
+  "feedbackPending": {
+    "message": "投递结果待核查。保留此草稿可再次查询。"
+  },
+  "feedbackInvalid": {
+    "message": "请填写反馈正文，联系方式可填有效邮箱、电话或留空。"
+  },
+  "feedbackRate": {
+    "message": "提交过于频繁，请稍后再试。"
+  },
+  "feedbackConfiguration": {
+    "message": "反馈邮件服务尚未配置完成。"
+  },
+  "feedbackFailed": {
+    "message": "邮件投递失败，请重试。"
+  },
+  "feedbackUnknown": {
+    "message": "暂时无法确认投递结果，可原样重试。"
+  },
+  "feedbackDiagnostics": {
+    "message": "查看随邮件发送的诊断信息"
   }
 }

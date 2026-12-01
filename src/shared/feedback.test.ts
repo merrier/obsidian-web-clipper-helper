@@ -1,62 +1,20 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
+import { submitFeedback } from './feedback';
 
-import { createFeedbackIssueUrl } from './feedback';
-import type { EnhancementStatus } from './site-enhancements';
+const draft = { id: crypto.randomUUID(), body: 'first\nsecond', contact: '' };
+afterEach(() => vi.unstubAllGlobals());
 
-const ENHANCEMENT_STATUS: EnhancementStatus = {
-  site: 'wechat',
-  enabled: true,
-  active: true,
-  imageCount: 6,
-  normalizedImageCount: 6,
-  label: 'WeChat enhancer active for 6/6 images',
-};
+it('sends only the draft and reports provider acceptance', async () => {
+  const send = vi.fn().mockResolvedValue(Response.json({ status: 'sent' }));
+  vi.stubGlobal('fetch', send);
+  expect(await submitFeedback(draft, 'https://example.com/feedback')).toBe('feedbackSent');
+  expect(JSON.parse(send.mock.calls[0][1].body)).toEqual(draft);
+});
 
-describe('feedback issue URL', () => {
-  it('creates a prefilled GitHub issue URL', () => {
-    const issueUrl = new URL(
-      createFeedbackIssueUrl({
-        pageTitle: 'OpenCode + oh-my-opencode',
-        pageUrl: 'https://mp.weixin.qq.com/s?__biz=example',
-        extensionVersion: '0.1.0',
-        enhancementStatus: ENHANCEMENT_STATUS,
-        notes: 'Missing screenshots after 切换Agent.',
-      }),
-    );
-
-    expect(issueUrl.origin + issueUrl.pathname).toBe(
-      'https://github.com/merrier/obsidian-clipper-extended/issues/new',
-    );
-    expect(issueUrl.searchParams.get('title')).toBe(
-      'Markdown conversion issue: OpenCode + oh-my-opencode',
-    );
-    expect(issueUrl.searchParams.get('body')).toContain(
-      '- URL: https://mp.weixin.qq.com/s?__biz=example',
-    );
-    expect(issueUrl.searchParams.get('body')).toContain('- Extension version: 0.1.0');
-    expect(issueUrl.searchParams.get('body')).toContain('- Enhancement site: wechat');
-    expect(issueUrl.searchParams.get('body')).toContain('- Images normalized: 6/6');
-    expect(issueUrl.searchParams.get('body')).toContain('Missing screenshots after 切换Agent.');
-  });
-
-  it('falls back when optional notes and enhancement status are unavailable', () => {
-    const issueUrl = new URL(
-      createFeedbackIssueUrl({
-        pageTitle: '',
-        pageUrl: 'https://example.com/article',
-        extensionVersion: '',
-        enhancementStatus: null,
-        notes: '   ',
-      }),
-    );
-    const body = issueUrl.searchParams.get('body') ?? '';
-
-    expect(issueUrl.searchParams.get('title')).toBe(
-      'Markdown conversion issue: example.com',
-    );
-    expect(body).toContain('- Title: Untitled page');
-    expect(body).toContain('- Extension version: unknown');
-    expect(body).toContain('- Enhancement: unavailable');
-    expect(body).toContain('(No additional notes provided)');
-  });
+it.each([
+  [202, 'pending', 'feedbackPending'], [502, 'failed', 'feedbackFailed'],
+  [503, 'configuration', 'feedbackConfiguration'], [429, 'rate', 'feedbackRate'],
+])('reports HTTP %s as %s', async (code, status, label) => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ status }, { status: Number(code) })));
+  expect(await submitFeedback(draft, 'https://example.com/feedback')).toBe(label);
 });

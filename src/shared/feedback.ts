@@ -1,67 +1,37 @@
-import type { EnhancementStatus } from './site-enhancements';
-
-const FEEDBACK_ISSUE_URL =
-  'https://github.com/merrier/obsidian-clipper-extended/issues/new';
-
-export interface FeedbackIssuePayload {
-  pageTitle: string;
-  pageUrl: string;
-  extensionVersion: string;
-  enhancementStatus: EnhancementStatus | null;
-  notes?: string;
+interface FeedbackDiagnostics {
+  version: string;
+  userAgent: string;
+  language: string;
+  enhancement?: string;
 }
 
-export function createFeedbackIssueUrl(payload: FeedbackIssuePayload): string {
-  const issueUrl = new URL(FEEDBACK_ISSUE_URL);
-  const issueTitle = `Markdown conversion issue: ${getIssueSubject(payload)}`;
-
-  issueUrl.searchParams.set('title', issueTitle);
-  issueUrl.searchParams.set('body', createFeedbackIssueBody(payload));
-
-  return issueUrl.href;
+export interface FeedbackDraft {
+  id: string;
+  body: string;
+  contact: string;
+  diagnostics?: FeedbackDiagnostics;
 }
 
-function createFeedbackIssueBody(payload: FeedbackIssuePayload): string {
-  const enhancementStatus = payload.enhancementStatus;
-  const notes = payload.notes?.trim() || '(No additional notes provided)';
-  const diagnostics = enhancementStatus
-    ? [
-        `- Enhancement site: ${enhancementStatus.site ?? 'none'}`,
-        `- Enhancement enabled: ${String(enhancementStatus.enabled)}`,
-        `- Enhancement active: ${String(enhancementStatus.active)}`,
-        `- Images normalized: ${enhancementStatus.normalizedImageCount}/${enhancementStatus.imageCount}`,
-        `- Enhancement label: ${sanitizeLine(enhancementStatus.label)}`,
-      ]
-    : ['- Enhancement: unavailable'];
-
-  return [
-    '## Page',
-    `- Title: ${sanitizeLine(payload.pageTitle) || 'Untitled page'}`,
-    `- URL: ${sanitizeLine(payload.pageUrl)}`,
-    '',
-    '## Diagnostics',
-    `- Extension version: ${sanitizeLine(payload.extensionVersion) || 'unknown'}`,
-    ...diagnostics,
-    '',
-    '## User notes',
-    notes,
-  ].join('\n');
-}
-
-function getIssueSubject(payload: FeedbackIssuePayload): string {
-  const pageTitle = payload.pageTitle.trim();
-
-  if (pageTitle) {
-    return pageTitle;
-  }
-
+export async function submitFeedback(draft: FeedbackDraft, endpoint = import.meta.env.WXT_PUBLIC_FEEDBACK_URL ?? 'https://feedback.merrier.wang/feedback') {
+  if (!endpoint) return 'feedbackConfiguration';
   try {
-    return new URL(payload.pageUrl).hostname || 'Unknown page';
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'omit',
+      redirect: 'error',
+      body: JSON.stringify(draft),
+      signal: AbortSignal.timeout(25000),
+    });
+    const { status } = await response.json();
+    if (response.status === 200 && status === 'sent') return 'feedbackSent';
+    if (response.status === 202 && status === 'pending') return 'feedbackPending';
+    if (response.status === 400) return 'feedbackInvalid';
+    if (response.status === 429) return 'feedbackRate';
+    if (status === 'configuration') return 'feedbackConfiguration';
+    if (status === 'failed') return 'feedbackFailed';
+    return 'feedbackUnknown';
   } catch {
-    return 'Unknown page';
+    return 'feedbackUnknown';
   }
-}
-
-function sanitizeLine(value: string): string {
-  return value.trim().replace(/\s+/g, ' ');
 }
