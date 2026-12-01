@@ -23,7 +23,7 @@ import { normalizePageSnapshot, type PageSnapshot } from '../../shared/page-snap
 import type { EnhancementStatus } from '../../shared/site-enhancements';
 import { canSnapshotUrl } from '../../shared/url';
 import { createFeedbackIssueUrl } from '../../shared/feedback';
-import { captureDouyinSummary, douyinCaptureTarget } from '../../shared/douyin';
+import { openClipperForPage, douyinCaptureTarget } from '../../shared/douyin';
 import { getSettings } from '../../shared/storage';
 import { t } from '../../shared/i18n';
 
@@ -74,6 +74,7 @@ export function PopupApp() {
 
   const started = useRef(false);
   useEffect(() => {
+    document.documentElement.lang = t('@@ui_locale').replaceAll('_', '-');
     document.title = t('popupDocumentTitle');
     if (!started.current) {
       started.current = true;
@@ -326,21 +327,30 @@ async function readCurrentTab(
     }
 
     const douyinTarget = activeTab.url && douyinCaptureTarget(new URL(activeTab.url));
-    if (douyinTarget && (await getSettings()).enabledSites.includes('douyin')) {
+    const captureSummary = douyinTarget && (await getSettings()).enabledSites.includes('douyin');
+    if (captureSummary) {
       setStatus({ kind: 'loading', label: t('douyinWaiting') });
-      const [capture] = await browser.scripting.executeScript({
-        target: { tabId: activeTab.id }, func: captureDouyinSummary, args: [douyinTarget],
-      });
-      if (capture?.result === 'ready') window.close();
-      else setStatus({ kind: 'error', label: t(capture?.result || 'douyinUnavailable') });
-      return;
+    } else {
+      const response = await requestPageSnapshot(activeTab.id);
+      setSnapshot(response.snapshot);
+      setEnhancementStatus(response.enhancementStatus);
+      setStatus(createPageStatus(response.enhancementStatus));
     }
 
-    const response = await requestPageSnapshot(activeTab.id);
-
-    setSnapshot(response.snapshot);
-    setEnhancementStatus(response.enhancementStatus);
-    setStatus(createPageStatus(response.enhancementStatus));
+    const [capture] = await browser.scripting.executeScript({
+      target: { tabId: activeTab.id }, func: openClipperForPage, args: [
+        captureSummary ? douyinTarget : null,
+        { waiting: t('douyinWaiting'), heading: t('douyinSummaryHeading'),
+          close: t('closeClipperPanel'), name: t('extensionShortName') },
+        fallbackSnapshot.url,
+      ],
+    });
+    if (capture?.result === 'ready') window.close();
+    else if (capture?.result === 'alreadyOpen') {
+      setStatus({ kind: 'ready', label: t('panelAlreadyOpen') });
+    } else {
+      setStatus({ kind: 'error', label: t(capture?.result || 'pageScriptUnavailable') });
+    }
   } catch (error) {
     if (fallbackSnapshot) {
       setSnapshot(fallbackSnapshot);
@@ -365,7 +375,7 @@ async function requestPageSnapshot(tabId: number): Promise<PageSnapshotResponse>
 }
 
 async function sendPageSnapshotRequest(tabId: number): Promise<PageSnapshotResponse> {
-  const response = await browser.tabs.sendMessage(tabId, createPageSnapshotRequest());
+  const response = await browser.tabs.sendMessage(tabId, createPageSnapshotRequest(), { frameId: 0 });
 
   if (!isPageSnapshotResponse(response)) {
     throw new Error(t('unexpectedPageResponse'));
@@ -425,6 +435,8 @@ function getSiteLabel(site: EnhancementStatus['site']): string {
   if (site === 'bytetech') {
     return t('siteByteTechShort');
   }
+
+  if (site === 'douyin') return t('siteDouyin');
 
   if (site === 'xiaohongshu') return t('siteXiaohongshu');
 

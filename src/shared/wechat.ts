@@ -178,6 +178,7 @@ export function normalizeWeChatImageUrl(value: string | null | undefined, baseUr
       return normalizedUrl;
     }
 
+    if (imageUrl.protocol === 'http:') imageUrl.protocol = 'https:';
     imageUrl.searchParams.set('from', 'appmsg');
     imageUrl.searchParams.set('watermark', '1');
     imageUrl.searchParams.delete('tp');

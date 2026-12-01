@@ -32,6 +32,7 @@ import {
   getFeishuEnhancementStatus,
   isFeishuDocumentUrl,
   restoreFeishuEnhancement,
+  resetFeishuDocumentCollection,
 } from '../shared/feishu';
 import {
   enhanceWeChatArticle,
@@ -55,11 +56,8 @@ let bytetechSourceSamplerTimer: number | null = null;
 let bytetechSourceFullCollectionUrl = '';
 let bytetechSourceFullCollectionComplete = false;
 let feishuDocumentCollectionPromise: Promise<EnhancementStatus> | null = null;
-let feishuDocumentRetryTimer: number | null = null;
-let feishuDocumentRetryCount = 0;
-let feishuDocumentSamplerTimer: number | null = null;
-let feishuDocumentFullCollectionUrl = '';
-let feishuDocumentFullCollectionComplete = false;
+let feishuCaptureUrl = '';
+let feishuCaptureGeneration = 0;
 
 export default defineContentScript({
   matches: [
@@ -81,6 +79,11 @@ export default defineContentScript({
   allFrames: true,
   runAt: 'document_start',
   main() {
+    if (window.parent === window && isFeishuDocumentUrl(location.href)) {
+      (window as Window & { navigation?: EventTarget }).navigation?.addEventListener('currententrychange', () => {
+        if (feishuCaptureUrl && feishuCaptureUrl !== location.href) clearFeishuCapture();
+      });
+    }
     void syncEnhancement();
 
     browser.storage.onChanged.addListener((changes, areaName) => {
@@ -91,7 +94,7 @@ export default defineContentScript({
 
     browser.runtime.onMessage.addListener((message) => {
       if (isPageSnapshotRequest(message)) {
-        return syncEnhancement().then(() =>
+        return syncEnhancement(true).then(() =>
           createPageSnapshotResponse(readPageSnapshot(), enhancementStatus),
         );
       }
@@ -101,11 +104,11 @@ export default defineContentScript({
   },
 });
 
-async function syncEnhancement() {
+async function syncEnhancement(fromPopup = false) {
   const currentSyncId = (syncId += 1);
   const settings = await getSettings();
 
-  if (currentSyncId !== syncId) {
+  if (!fromPopup && currentSyncId !== syncId) {
     return;
   }
 
@@ -114,6 +117,21 @@ async function syncEnhancement() {
   const bytetechEnabled = isSiteEnabled(settings.enabledSites, 'bytetech');
   const feishuEnabled = isSiteEnabled(settings.enabledSites, 'feishu');
   const isDirectFeishuDocument = isFeishuDocumentUrl(window.location.href) && window.parent === window;
+
+  if (isDirectFeishuDocument) {
+    if (feishuCaptureUrl && (!feishuEnabled || feishuCaptureUrl !== window.location.href)) {
+      clearFeishuCapture();
+    }
+    if (!markdownLinksEnabled) restoreMarkdownLinks(document);
+    if (fromPopup) {
+      if (markdownLinksEnabled) enhanceMarkdownLinks(document, window.location.href);
+      enhancementStatus = feishuEnabled
+        ? await captureFeishuDocument(markdownLinksEnabled)
+        : getFeishuEnhancementStatus(document, window.location.href, false);
+    }
+
+    return;
+  }
 
   syncMarkdownLinkProcessing(markdownLinksEnabled);
 
@@ -174,38 +192,11 @@ async function syncEnhancement() {
     return;
   }
 
-  if (isDirectFeishuDocument) {
-    if (!feishuEnabled) {
-      stopMutationObserverIfUnused(markdownLinksEnabled);
-      clearFeishuDocumentRetry();
-      stopFeishuDocumentSampler();
-      resetFeishuDocumentFullCollection();
-      restoreFeishuEnhancement();
-      enhancementStatus = getFeishuEnhancementStatus(document, window.location.href, false);
-      return;
-    }
-
-    startMutationObserver();
-    startFeishuDocumentSampler();
-    enhancementStatus = await applyFeishuDocumentEnhancement(markdownLinksEnabled);
-
-    if (enhancementStatus.active) {
-      clearFeishuDocumentRetry();
-    } else {
-      scheduleFeishuDocumentRetry();
-    }
-
-    return;
-  }
-
   stopMutationObserverIfUnused(markdownLinksEnabled);
   clearBytetechSourceRetry();
   stopBytetechSourceSampler();
   resetBytetechSourceFullCollection();
-  clearFeishuDocumentRetry();
-  stopFeishuDocumentSampler();
-  resetFeishuDocumentFullCollection();
-  restoreFeishuEnhancement();
+  if (feishuCaptureUrl) clearFeishuCapture();
   enhancementStatus = INACTIVE_ENHANCEMENT_STATUS;
 }
 
@@ -372,49 +363,12 @@ function resetBytetechSourceFullCollection() {
   bytetechSourceFullCollectionComplete = false;
 }
 
-function scheduleFeishuDocumentRetry() {
-  if (feishuDocumentRetryTimer !== null || feishuDocumentRetryCount >= 45) {
-    return;
-  }
-
-  feishuDocumentRetryCount += 1;
-  feishuDocumentRetryTimer = window.setTimeout(() => {
-    feishuDocumentRetryTimer = null;
-    scheduleEnhancement();
-  }, 1000);
-}
-
-function clearFeishuDocumentRetry() {
-  if (feishuDocumentRetryTimer !== null) {
-    window.clearTimeout(feishuDocumentRetryTimer);
-    feishuDocumentRetryTimer = null;
-  }
-
-  feishuDocumentRetryCount = 0;
-}
-
-function startFeishuDocumentSampler() {
-  if (feishuDocumentSamplerTimer !== null) {
-    return;
-  }
-
-  feishuDocumentSamplerTimer = window.setInterval(() => {
-    scheduleEnhancement();
-  }, 1200);
-}
-
-function stopFeishuDocumentSampler() {
-  if (feishuDocumentSamplerTimer === null) {
-    return;
-  }
-
-  window.clearInterval(feishuDocumentSamplerTimer);
-  feishuDocumentSamplerTimer = null;
-}
-
-function resetFeishuDocumentFullCollection() {
-  feishuDocumentFullCollectionUrl = '';
-  feishuDocumentFullCollectionComplete = false;
+function clearFeishuCapture() {
+  feishuCaptureGeneration++;
+  feishuCaptureUrl = '';
+  feishuDocumentCollectionPromise = null;
+  restoreFeishuEnhancement();
+  resetFeishuDocumentCollection();
 }
 
 function refreshElementScrollListeners() {
@@ -485,33 +439,29 @@ async function applyBytetechSourceEnhancement(markdownLinksEnabled: boolean): Pr
   return bytetechSourceCollectionPromise;
 }
 
-async function applyFeishuDocumentEnhancement(markdownLinksEnabled: boolean): Promise<EnhancementStatus> {
+function captureFeishuDocument(markdownLinksEnabled: boolean): Promise<EnhancementStatus> {
+  if (feishuDocumentCollectionPromise) return feishuDocumentCollectionPromise;
+
   const sourceUrl = window.location.href;
-
-  if (feishuDocumentFullCollectionUrl !== sourceUrl) {
-    feishuDocumentFullCollectionUrl = sourceUrl;
-    feishuDocumentFullCollectionComplete = false;
-  }
-
-  if (!feishuDocumentCollectionPromise) {
-    const shouldCollectFullDocument = !feishuDocumentFullCollectionComplete;
-
-    feishuDocumentCollectionPromise = enhanceFeishuDocument(window, document, sourceUrl, {
-      maxScrollSteps: shouldCollectFullDocument ? 160 : 0,
-      preserveMarkdownLinks: markdownLinksEnabled,
-      waitMs: shouldCollectFullDocument ? 70 : 0,
-    })
-      .then((status) => {
-        if (shouldCollectFullDocument && status.active) {
-          feishuDocumentFullCollectionComplete = true;
-        }
-
-        return status;
-      })
-      .finally(() => {
-        feishuDocumentCollectionPromise = null;
-      });
-  }
-
+  const generation = ++feishuCaptureGeneration;
+  feishuCaptureUrl = sourceUrl;
+  restoreFeishuEnhancement();
+  resetFeishuDocumentCollection();
+  feishuDocumentCollectionPromise = enhanceFeishuDocument(window, document, sourceUrl, {
+    maxScrollSteps: 160,
+    preserveMarkdownLinks: markdownLinksEnabled,
+    waitMs: 70,
+    async waitForRender(milliseconds) {
+      await new Promise(resolve => window.setTimeout(resolve, milliseconds));
+      if (generation !== feishuCaptureGeneration || window.location.href !== sourceUrl) {
+        throw new DOMException('Feishu capture canceled', 'AbortError');
+      }
+    },
+  }).catch(error => {
+    if (error.name !== 'AbortError') throw error;
+    return INACTIVE_ENHANCEMENT_STATUS;
+  }).finally(() => {
+    if (generation === feishuCaptureGeneration) feishuDocumentCollectionPromise = null;
+  });
   return feishuDocumentCollectionPromise;
 }

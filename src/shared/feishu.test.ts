@@ -7,7 +7,7 @@ import {
   getFeishuEnhancementStatus,
   isFeishuDocumentUrl,
   renderFeishuDocumentPayload,
-  resetFeishuDocumentCollectionForTest,
+  resetFeishuDocumentCollection,
   restoreFeishuEnhancement,
 } from './feishu';
 
@@ -18,7 +18,7 @@ const FEISHU_IMAGE_URL =
 
 describe('Feishu document enhancement', () => {
   beforeEach(() => {
-    resetFeishuDocumentCollectionForTest();
+    resetFeishuDocumentCollection();
   });
 
   it('detects direct Feishu and Lark document URLs', () => {

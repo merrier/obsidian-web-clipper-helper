@@ -28,6 +28,7 @@ export function OptionsApp() {
   const [runtimeReady, setRuntimeReady] = useState(false);
 
   useEffect(() => {
+    document.documentElement.lang = t('@@ui_locale').replaceAll('_', '-');
     document.title = t('optionsDocumentTitle');
 
     let cancelled = false;

@@ -1,18 +1,18 @@
 {
   "extensionName": {
-    "message": "Clipper Prep for Obsidian"
+    "message": "Obsidian Web Clipper Helper"
   },
   "extensionShortName": {
-    "message": "Clipper Prep"
+    "message": "Clip Helper"
   },
   "extensionDescription": {
-    "message": "Obsidian Web Clipper でよりきれいに保存できるよう、複雑なページを事前処理します。"
+    "message": "公式の Obsidian Web Clipper で保存しやすいように複雑なページを整えるサードパーティ製の拡張機能です。"
   },
   "popupDocumentTitle": {
-    "message": "Clipper Prep for Obsidian"
+    "message": "Obsidian Web Clipper Helper"
   },
   "optionsDocumentTitle": {
-    "message": "Clipper Prep for Obsidian オプション"
+    "message": "Obsidian Web Clipper Helper オプション"
   },
   "backgroundIdle": {
     "message": "バックグラウンドは待機中"
@@ -232,5 +232,17 @@
   },
   "unknownError": {
     "message": "不明なエラー"
+  },
+  "douyinSummaryHeading": {
+    "message": "抖音の AI 要約"
+  },
+  "closeClipperPanel": {
+    "message": "クリップパネルを閉じる"
+  },
+  "pageChanged": {
+    "message": "ページが変わりました。もう一度クリックしてください。"
+  },
+  "panelAlreadyOpen": {
+    "message": "クリップパネルが開いています。"
   }
 }

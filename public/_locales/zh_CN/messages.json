@@ -1,18 +1,18 @@
 {
   "extensionName": {
-    "message": "Clipper Prep for Obsidian"
+    "message": "Obsidian Web Clipper 助手"
   },
   "extensionShortName": {
-    "message": "Clipper Prep"
+    "message": "剪藏助手"
   },
   "extensionDescription": {
-    "message": "为 Obsidian Web Clipper 预处理复杂网页，让剪藏结果更干净。"
+    "message": "这是一款第三方扩展，可为官方 Obsidian Web Clipper 整理复杂网页。"
   },
   "popupDocumentTitle": {
-    "message": "Clipper Prep for Obsidian"
+    "message": "Obsidian Web Clipper 助手"
   },
   "optionsDocumentTitle": {
-    "message": "Clipper Prep for Obsidian 选项"
+    "message": "Obsidian Web Clipper 助手 选项"
   },
   "backgroundIdle": {
     "message": "后台空闲"
@@ -232,5 +232,17 @@
   },
   "unknownError": {
     "message": "未知错误"
+  },
+  "douyinSummaryHeading": {
+    "message": "抖音 AI 总结"
+  },
+  "closeClipperPanel": {
+    "message": "关闭剪藏面板"
+  },
+  "pageChanged": {
+    "message": "页面已切换，请重新点击助手。"
+  },
+  "panelAlreadyOpen": {
+    "message": "剪藏面板已打开。"
   }
 }

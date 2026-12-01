@@ -6,12 +6,16 @@ export function douyinCaptureTarget(url: URL): string | null {
 }
 
 // Injected into the active tab. Keep all dependencies inside the function.
-export async function captureDouyinSummary(target: string): Promise<string> {
+export async function openClipperForPage(target: string | null, labels: { waiting: string; heading: string; close: string; name: string }, expectedUrl: string): Promise<string> {
+  if (location.href !== expectedUrl) return 'pageChanged';
+  if (document.querySelector('[data-clipper-prep-panel-close]')) return 'alreadyOpen';
+  if (target === null) return openStandardPanel();
+
   const active = '[data-e2e="feed-active-video"][data-e2e-vid]';
   const video = document.querySelector(target === 'recommend' ? active : `${active}[data-e2e-vid="${target}"]`);
   const id = video?.getAttribute('data-e2e-vid');
   const entry = video?.querySelector<HTMLElement>('.ai-douyin-entry');
-  if (!video || !id || !/^\d+$/.test(id) || !entry) return 'douyinUnavailable';
+  if (!video || !id || !/^\d+$/.test(id) || !entry) return openStandardPanel();
   const current = () => {
     const url = new URL(location.href);
     const urlId = url.searchParams.get('modal_id') ?? url.pathname.match(/^\/video\/(\d+)\/?$/)?.[1];
@@ -21,64 +25,107 @@ export async function captureDouyinSummary(target: string): Promise<string> {
   };
   if (!current()) return 'douyinChanged';
   const round = () => video.querySelector('.flower-sidecard-message-round');
-  if (!round()?.getBoundingClientRect().width) entry.click();
+  const status = document.createElement('div');
+  status.setAttribute('role', 'status');
+  status.setAttribute('data-print-layout', 'hide');
+  status.style.cssText = [
+    'position:fixed', 'inset:0', 'z-index:2147483647', 'pointer-events:none',
+    'display:grid', 'place-items:end center', 'box-sizing:border-box',
+    'padding:0 12px max(16px, env(safe-area-inset-bottom))',
+    'background:rgba(50,125,235,.035)',
+    'box-shadow:inset 0 0 0 2px rgba(72,149,255,.7), inset 0 0 16px 3px rgba(52,137,255,.55)',
+  ].join(';');
 
-  const deadline = Date.now() + 90_000;
-  while (Date.now() < deadline) {
-    if (!current()) return 'douyinChanged';
-    const answer = round();
-    const summary = answer?.querySelector('.round-answer .flow-markdown-body');
-    if (summary?.textContent?.trim() && answer?.getBoundingClientRect().width &&
-        answer.querySelector('.flower-action-bar--answer[data-visible="true"] [data-operation="copy"]')) {
-      document.querySelector('[data-clipper-prep-douyin-close]')?.dispatchEvent(new Event('click'));
-      const article = document.createElement('article');
-      article.className = 'instapaper_body';
-      article.style.cssText = 'position:fixed;left:-10000px;top:0';
-      article.inert = true;
-      const author = video.querySelector('[data-e2e="feed-video-nickname"]')?.textContent;
-      const description = video.querySelector('[data-e2e="video-desc"]')?.textContent;
-      const source = document.createElement('a');
-      source.href = 'https://www.douyin.com/video/' + id;
-      source.textContent = author || source.href;
-      article.append(source);
-      const paragraph = document.createElement('p');
-      paragraph.textContent = description || '';
-      const heading = document.createElement('h2');
-      heading.textContent = '抖音 AI 总结';
-      article.append(paragraph, heading, ...Array.from(summary.children, node => node.cloneNode(true)));
-      document.body.prepend(article);
+  const bar = document.createElement('div');
+  bar.style.cssText = [
+    'display:grid', 'gap:2px', 'max-width:100%', 'box-sizing:border-box',
+    'padding:9px 18px', 'border-radius:14px', 'background:rgba(12,14,18,.94)',
+    'box-shadow:0 4px 18px rgba(0,0,0,.32)', 'color:white',
+    'font:600 14px/1.4 system-ui,sans-serif', 'text-align:start',
+  ].join(';');
+  const name = document.createElement('span');
+  name.textContent = labels.name;
+  const label = document.createElement('span');
+  label.textContent = labels.waiting;
+  label.style.cssText = 'color:#82baff;font-size:13px;overflow-wrap:anywhere';
+  bar.append(name, label);
+  status.append(bar);
+  (document.fullscreenElement ?? document.body).append(status);
 
-      const panel = document.createElement('div');
-      panel.style.cssText = 'position:fixed;right:12px;top:12px;width:min(450px,95vw);height:85vh;z-index:2147483647;background:white;display:flex;flex-direction:column';
-      const close = document.createElement('button');
-      close.type = 'button';
-      close.textContent = '关闭剪藏面板 ×';
-      close.dataset.clipperPrepDouyinClose = '';
-      const frame = document.createElement('iframe');
-      frame.src = 'chrome-extension://cnjifjpddelmedmihgijeibhnjfabmlf/side-panel.html?context=iframe';
-      frame.title = 'Obsidian Web Clipper';
-      frame.style.cssText = 'width:100%;flex:1;border:0';
-      frame.allow = 'clipboard-write; web-share';
-      panel.append(close, frame);
-      document.body.append(panel);
-      const excluded = Array.from(document.body.children).filter(node =>
-        node !== article && !node.matches('script,style,link') && !node.hasAttribute('data-print-layout'));
-      for (const node of excluded) node.setAttribute('data-print-layout', 'hide');
-      const timer = window.setInterval(() => {
-        if (!current() || !panel.isConnected) cleanup();
-      }, 350);
-      function cleanup() {
-        clearInterval(timer);
-        article.remove();
-        panel.remove();
-        for (const node of excluded) {
-          if (node.getAttribute('data-print-layout') === 'hide') node.removeAttribute('data-print-layout');
-        }
+  let summary: Element | null = null;
+  try {
+    if (!round()?.getBoundingClientRect().width) entry.click();
+    const deadline = Date.now() + 90_000;
+    while (Date.now() < deadline) {
+      if (!current()) return 'douyinChanged';
+      const answer = round();
+      const body = answer?.querySelector('.round-answer .flow-markdown-body');
+      if (body?.textContent?.trim() && answer?.getBoundingClientRect().width &&
+          answer.querySelector('.flower-action-bar--answer[data-visible="true"] [data-operation="copy"]')) {
+        summary = body;
+        break;
       }
-      close.onclick = cleanup;
-      return 'ready';
+      await new Promise(resolve => setTimeout(resolve, 250));
     }
-    await new Promise(resolve => setTimeout(resolve, 250));
+  } finally {
+    status.remove();
   }
-  return 'douyinTimeout';
+  if (!summary) return 'douyinTimeout';
+  const article = document.createElement('article');
+  article.className = 'instapaper_body';
+  article.style.cssText = 'position:fixed;left:-10000px;top:0';
+  article.inert = true;
+  const author = video.querySelector('[data-e2e="feed-video-nickname"]')?.textContent;
+  const description = video.querySelector('[data-e2e="video-desc"]')?.textContent;
+  const source = document.createElement('a');
+  source.href = 'https://www.douyin.com/video/' + id;
+  source.textContent = author || source.href;
+  article.append(source);
+  const paragraph = document.createElement('p');
+  paragraph.textContent = description || '';
+  const heading = document.createElement('h2');
+  heading.textContent = labels.heading;
+  article.append(paragraph, heading, ...Array.from(summary.children, node => node.cloneNode(true)));
+  document.body.prepend(article);
+
+  const panel = openPanel(cleanup);
+  const excluded = Array.from(document.body.children).filter(node =>
+    node !== article && !node.matches('script,style,link') && !node.hasAttribute('data-print-layout'));
+  for (const node of excluded) node.setAttribute('data-print-layout', 'hide');
+  const timer = window.setInterval(() => {
+    if (!current() || !panel.isConnected) cleanup();
+  }, 350);
+  function cleanup() {
+    clearInterval(timer);
+    article.remove();
+    panel.remove();
+    for (const node of excluded) {
+      if (node.getAttribute('data-print-layout') === 'hide') node.removeAttribute('data-print-layout');
+    }
+  }
+  return 'ready';
+
+  function openStandardPanel() {
+    const panel = openPanel(() => panel.remove());
+    return 'ready';
+  }
+
+  function openPanel(onClose: () => void) {
+    const panel = document.createElement('div');
+    panel.style.cssText = 'position:fixed;right:12px;top:12px;width:min(450px,95vw);height:85vh;z-index:2147483647;background:white;display:flex;flex-direction:column';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = labels.close + ' ×';
+    close.dataset.clipperPrepPanelClose = '';
+    const frame = document.createElement('iframe');
+    frame.src = 'chrome-extension://cnjifjpddelmedmihgijeibhnjfabmlf/side-panel.html?context=iframe';
+    frame.title = 'Obsidian Web Clipper';
+    frame.style.cssText = 'width:100%;flex:1;border:0';
+    frame.allow = 'clipboard-write; web-share';
+    panel.append(close, frame);
+    panel.dataset.printLayout = 'hide';
+    close.onclick = onClose;
+    (document.fullscreenElement ?? document.body).append(panel);
+    return panel;
+  }
 }

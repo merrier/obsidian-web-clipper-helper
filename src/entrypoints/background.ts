@@ -7,7 +7,7 @@ export default defineBackground({
   type: 'module',
   main() {
     browser.runtime.onInstalled.addListener(({ reason }) => {
-      console.info('[Clipper Prep for Obsidian] installed:', reason);
+      console.info('[Obsidian Web Clipper Helper] installed:', reason);
     });
 
     browser.runtime.onMessage.addListener((message) => {

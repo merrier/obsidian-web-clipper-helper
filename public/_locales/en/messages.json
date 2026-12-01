@@ -1,18 +1,18 @@
 {
   "extensionName": {
-    "message": "Clipper Prep for Obsidian"
+    "message": "Obsidian Web Clipper Helper"
   },
   "extensionShortName": {
-    "message": "Clipper Prep"
+    "message": "Clip Helper"
   },
   "extensionDescription": {
-    "message": "Prepare complex pages for cleaner Obsidian Web Clipper captures."
+    "message": "A third-party extension that prepares complex pages for the official Obsidian Web Clipper."
   },
   "popupDocumentTitle": {
-    "message": "Clipper Prep for Obsidian"
+    "message": "Obsidian Web Clipper Helper"
   },
   "optionsDocumentTitle": {
-    "message": "Clipper Prep for Obsidian Options"
+    "message": "Obsidian Web Clipper Helper Options"
   },
   "backgroundIdle": {
     "message": "Background idle"
@@ -232,5 +232,17 @@
   },
   "unknownError": {
     "message": "Unknown error"
+  },
+  "douyinSummaryHeading": {
+    "message": "Douyin AI summary"
+  },
+  "closeClipperPanel": {
+    "message": "Close clipping panel"
+  },
+  "pageChanged": {
+    "message": "The page changed. Click the helper again."
+  },
+  "panelAlreadyOpen": {
+    "message": "The clipping panel is open."
   }
 }

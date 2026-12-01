@@ -230,38 +230,38 @@ export async function collectFeishuDocumentPayload(
     };
   }
 
-  if (scrollContainer) {
-    scrollContainer.scrollTop = 0;
-    await waitForRender(waitMs);
-  }
-
-  for (let step = 0; step < maxScrollSteps; step += 1) {
-    collectVisibleFeishuBlocks(doc, options).forEach((block) => {
-      blocksById.set(block.id, block);
-    });
-
-    if (!scrollContainer || scrollContainer.scrollHeight <= scrollContainer.clientHeight) {
-      break;
+  try {
+    if (scrollContainer) {
+      scrollContainer.scrollTop = 0;
+      await waitForRender(waitMs);
     }
 
-    const maxScrollTop = scrollContainer.scrollHeight - scrollContainer.clientHeight;
-    const currentScrollTop = scrollContainer.scrollTop;
-    const nextScrollTop = Math.min(
-      maxScrollTop,
-      currentScrollTop + Math.max(scrollContainer.clientHeight * 0.55, 420),
-    );
+    for (let step = 0; step < maxScrollSteps; step += 1) {
+      collectVisibleFeishuBlocks(doc, options).forEach((block) => {
+        blocksById.set(block.id, block);
+      });
 
-    if (nextScrollTop <= currentScrollTop || currentScrollTop >= maxScrollTop - 8) {
-      break;
+      if (!scrollContainer || scrollContainer.scrollHeight <= scrollContainer.clientHeight) {
+        break;
+      }
+
+      const maxScrollTop = scrollContainer.scrollHeight - scrollContainer.clientHeight;
+      const currentScrollTop = scrollContainer.scrollTop;
+      const nextScrollTop = Math.min(
+        maxScrollTop,
+        currentScrollTop + Math.max(scrollContainer.clientHeight * 0.55, 420),
+      );
+
+      if (nextScrollTop <= currentScrollTop || currentScrollTop >= maxScrollTop - 8) {
+        break;
+      }
+
+      scrollContainer.scrollTop = nextScrollTop;
+      scrollContainer.dispatchEvent(new Event('scroll', { bubbles: false }));
+      await waitForRender(waitMs);
     }
-
-    scrollContainer.scrollTop = nextScrollTop;
-    scrollContainer.dispatchEvent(new Event('scroll', { bubbles: false }));
-    await waitForRender(waitMs);
-  }
-
-  if (scrollContainer) {
-    scrollContainer.scrollTop = originalScrollTop;
+  } finally {
+    if (scrollContainer) scrollContainer.scrollTop = originalScrollTop;
   }
 
   return {
@@ -310,7 +310,7 @@ export function restoreFeishuEnhancement(doc: Document = document): void {
   });
 }
 
-export function resetFeishuDocumentCollectionForTest(): void {
+export function resetFeishuDocumentCollection(): void {
   documentCollectionState = null;
 }
 

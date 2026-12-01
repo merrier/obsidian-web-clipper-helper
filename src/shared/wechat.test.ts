@@ -45,7 +45,7 @@ describe('WeChat article enhancement', () => {
       <div id="js_content">
         <section>
           <img
-            data-src="https://mmbiz.qpic.cn/a/640?wx_fmt=jpeg#imgIndex=1"
+            data-src="http://mmbiz.qpic.cn/a/640?wx_fmt=jpeg&wxfrom=16#imgIndex=1"
             src="https://mmbiz.qpic.cn/a/640?wx_fmt=jpeg&tp=webp&wxfrom=5&wx_lazy=1#imgIndex=1"
             srcset="https://mmbiz.qpic.cn/a/320?wx_fmt=jpeg 320w"
             data-w="785"
