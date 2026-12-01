@@ -268,5 +268,29 @@
   },
   "feedbackDiagnostics": {
     "message": "查看隨郵件傳送的診斷資訊"
+  },
+  "welcomeTitle": {
+    "message": "用助手開始剪藏"
+  },
+  "welcomeInstall": {
+    "message": "安裝官方剪藏擴充功能"
+  },
+  "welcomeInstallBody": {
+    "message": "助手負責整理網頁，官方 Obsidian Web Clipper 負責預覽並儲存到筆記庫。剪藏時需要同時安裝這兩個擴充功能。"
+  },
+  "welcomeInstallLink": {
+    "message": "安裝 Obsidian Web Clipper"
+  },
+  "welcomeClick": {
+    "message": "剪藏時先點助手圖示"
+  },
+  "welcomeClickBody": {
+    "message": "開啟想儲存的網頁，點選瀏覽器工具列的助手圖示。你可以先在「擴充功能」選單中釘選它。"
+  },
+  "welcomeSave": {
+    "message": "在官方面板預覽並儲存"
+  },
+  "welcomeSaveBody": {
+    "message": "等助手整理完網頁，官方剪藏面板會自動開啟。確認內容後，儲存到 Obsidian。"
   }
 }

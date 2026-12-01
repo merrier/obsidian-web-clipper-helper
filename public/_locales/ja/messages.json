@@ -268,5 +268,29 @@
   },
   "feedbackDiagnostics": {
     "message": "メールに含まれる診断情報"
+  },
+  "welcomeTitle": {
+    "message": "ヘルパーでクリップを始める"
+  },
+  "welcomeInstall": {
+    "message": "公式の Web Clipper をインストール"
+  },
+  "welcomeInstallBody": {
+    "message": "ヘルパーがページを整え、公式の Obsidian Web Clipper がプレビューと保管庫への保存を担当します。両方の拡張機能をインストールしてください。"
+  },
+  "welcomeInstallLink": {
+    "message": "Obsidian Web Clipper を入手"
+  },
+  "welcomeClick": {
+    "message": "最初にヘルパーのアイコンをクリック"
+  },
+  "welcomeClickBody": {
+    "message": "保存したいページを開き、ツールバーのヘルパーをクリックします。「拡張機能」メニューからアイコンを固定できます。"
+  },
+  "welcomeSave": {
+    "message": "公式パネルで確認して保存"
+  },
+  "welcomeSaveBody": {
+    "message": "ページの準備が終わると公式のクリップパネルが開きます。内容を確認し、Obsidian に保存してください。"
   }
 }

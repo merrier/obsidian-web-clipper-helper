@@ -268,5 +268,29 @@
   },
   "feedbackDiagnostics": {
     "message": "查看随邮件发送的诊断信息"
+  },
+  "welcomeTitle": {
+    "message": "用助手开始剪藏"
+  },
+  "welcomeInstall": {
+    "message": "安装官方剪藏插件"
+  },
+  "welcomeInstallBody": {
+    "message": "助手负责整理网页，官方 Obsidian Web Clipper 负责预览并保存到笔记库。剪藏时需要同时安装这两个扩展。"
+  },
+  "welcomeInstallLink": {
+    "message": "安装 Obsidian Web Clipper"
+  },
+  "welcomeClick": {
+    "message": "剪藏时先点助手图标"
+  },
+  "welcomeClickBody": {
+    "message": "打开想保存的网页，点击浏览器工具栏里的助手图标。可以先在「扩展程序」菜单里固定它。"
+  },
+  "welcomeSave": {
+    "message": "在官方面板预览并保存"
+  },
+  "welcomeSaveBody": {
+    "message": "等助手整理完网页，官方剪藏面板会自动打开。核对内容后，点击保存到 Obsidian。"
   }
 }

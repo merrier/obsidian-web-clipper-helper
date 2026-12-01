@@ -268,5 +268,29 @@
   },
   "feedbackDiagnostics": {
     "message": "Diagnostic information included in the email"
+  },
+  "welcomeTitle": {
+    "message": "Start clipping with the Helper"
+  },
+  "welcomeInstall": {
+    "message": "Install the official Web Clipper"
+  },
+  "welcomeInstallBody": {
+    "message": "The Helper prepares the page. Obsidian Web Clipper opens the preview and saves the note to your vault. You need both extensions."
+  },
+  "welcomeInstallLink": {
+    "message": "Get Obsidian Web Clipper"
+  },
+  "welcomeClick": {
+    "message": "Click the Helper first"
+  },
+  "welcomeClickBody": {
+    "message": "On a page you want to save, click the Helper icon in the browser toolbar. You can pin it from the Extensions menu."
+  },
+  "welcomeSave": {
+    "message": "Preview and save"
+  },
+  "welcomeSaveBody": {
+    "message": "Wait for the official clipping panel to open, review the content, then save it to Obsidian."
   }
 }

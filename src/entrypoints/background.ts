@@ -7,7 +7,9 @@ export default defineBackground({
   type: 'module',
   main() {
     browser.runtime.onInstalled.addListener(({ reason }) => {
-      console.info('[Obsidian Web Clipper Helper] installed:', reason);
+      if (reason === 'install') {
+        void browser.tabs.create({ url: new URL('/welcome.html', self.location.origin).href });
+      }
     });
 
     browser.runtime.onMessage.addListener((message) => {
