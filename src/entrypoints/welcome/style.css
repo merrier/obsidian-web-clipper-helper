@@ -13,6 +13,7 @@ li { padding: 1.35rem 0 1.35rem .3rem; }
 li + li { border-top: 1px solid #e2e7e1; }
 li::marker { color: #32654d; font-size: 1rem; font-weight: 700; }
 h2 { margin: 0; font-size: 1.15rem; }
+.toolbar-icon { vertical-align: middle; }
 p { margin: .5rem 0 0; font-size: 1rem; color: #47534c; line-height: 1.65; }
 a { display: inline-block; margin-top: .9rem; padding: .6rem .9rem; border-radius: .5rem; background: #275640; color: white; font-size: .94rem; font-weight: 600; text-decoration: none; }
 a:hover { background: #1b4030; }
