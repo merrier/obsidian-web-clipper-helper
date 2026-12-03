@@ -6,7 +6,7 @@ export function douyinCaptureTarget(url: URL): string | null {
 }
 
 // Injected into the active tab. Keep all dependencies inside the function.
-export async function openClipperForPage(target: string | null, labels: { waiting: string; heading: string; close: string; name: string }, expectedUrl: string): Promise<string> {
+export async function openClipperForPage(target: string | null, labels: { waiting: string; heading: string; close: string; name: string }, expectedUrl: string, includeJuejinTags = false): Promise<string> {
   if (location.href !== expectedUrl) return 'pageChanged';
   if (document.querySelector('[data-clipper-prep-panel-close]')) return 'alreadyOpen';
   if (target === null) return openStandardPanel();
@@ -106,7 +106,32 @@ export async function openClipperForPage(target: string | null, labels: { waitin
   return 'ready';
 
   function openStandardPanel() {
-    const panel = openPanel(() => panel.remove());
+    // Juejin renders the current post's tags outside the article.
+    const post = includeJuejinTags && location.hostname === 'juejin.cn' && location.pathname.match(/^\/post\/(\d+)\/?$/);
+    let tagLine: HTMLElement | undefined;
+    if (post) {
+      const article = document.querySelector(`article[data-entry-id="${post[1]}"]`);
+      const body = article?.querySelector('#article-root .markdown-body');
+      const links = article?.closest('.article-area')?.querySelectorAll(
+        ':scope > .article-end .tag-list-container a.tag-item[href^="/tag/"]',
+      );
+      if (body && links?.length) {
+        const tags = new Set<string>();
+        for (const link of links) {
+          const name = link.textContent?.trim().replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '');
+          if (name) tags.add(/^\d+$/.test(name) ? '#_' + name : '#' + name);
+        }
+        if (tags.size) {
+          tagLine = document.createElement('p');
+          tagLine.textContent = '标签： ' + [...tags].join(' ');
+          body.append(tagLine);
+        }
+      }
+    }
+    const panel = openPanel(() => {
+      tagLine?.remove();
+      panel.remove();
+    });
     return 'ready';
   }
 

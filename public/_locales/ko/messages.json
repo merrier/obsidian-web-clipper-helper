@@ -155,6 +155,9 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteJuejin": {
+    "message": "쥐진 게시글 태그"
+  },
   "siteDouyin": {
     "message": "더우인 동영상 AI 요약"
   },

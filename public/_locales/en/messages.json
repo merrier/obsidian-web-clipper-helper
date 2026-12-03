@@ -155,6 +155,9 @@
   "siteByteTechShort": {
     "message": "ByteTech"
   },
+  "siteJuejin": {
+    "message": "Juejin article tags"
+  },
   "siteDouyin": {
     "message": "Douyin video AI summaries"
   },

@@ -25,6 +25,28 @@ describe('Douyin capture', () => {
     expect(document.querySelector('iframe')).toBeNull();
   });
 
+  it('clips only the current Juejin post tags once and removes them on close', async () => {
+    vi.stubGlobal('location', new URL('https://juejin.cn/post/123'));
+    document.body.innerHTML = `
+      <div class="article-area">
+        <article data-entry-id="123"><div id="article-root"><div class="markdown-body">正文</div></div></article>
+        <div class="article-end"><div class="tag-list-container">
+          <a class="tag-item" href="/tag/JavaScript">JavaScript</a>
+          <a class="tag-item" href="/tag/CSS">CSS</a>
+          <a class="tag-item" href="/tag/CSS">CSS</a>
+        </div></div>
+        <div class="entry-footer-tags"><a href="/tag/Vue">Vue</a></div>
+      </div>`;
+    const body = document.querySelector('.markdown-body')!;
+    await openClipperForPage(null, labels, location.href, false);
+    expect(body.textContent).toBe('正文');
+    document.querySelector<HTMLButtonElement>('[data-clipper-prep-panel-close]')!.click();
+    await openClipperForPage(null, labels, location.href, true);
+    expect(body.querySelector('p')?.textContent).toBe('标签： #JavaScript #CSS');
+    document.querySelector<HTMLButtonElement>('[data-clipper-prep-panel-close]')!.click();
+    expect(body.textContent).toBe('正文');
+  });
+
   it('uses the selected video on Douyin only', () => {
     expect(douyinCaptureTarget(url)).toBe(id);
     expect(douyinCaptureTarget(new URL('https://www.douyin.com/video/' + id))).toBe(id);

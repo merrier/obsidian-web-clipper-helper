@@ -233,6 +233,18 @@ export function OptionsApp() {
               <small>douyin.com</small>
             </span>
           </label>
+
+          <label className="site-option">
+            <input
+              type="checkbox"
+              checked={isSiteEnabled(formValues.enabledSites, 'juejin')}
+              onChange={(event) => setSiteEnabled('juejin', event.target.checked)}
+            />
+            <span>
+              <strong>{t('siteJuejin')}</strong>
+              <small>juejin.cn</small>
+            </span>
+          </label>
         </section>
 
         <section className="settings-section" aria-labelledby="global-processing-title">

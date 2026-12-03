@@ -330,7 +330,8 @@ async function readCurrentTab(
     }
 
     const douyinTarget = activeTab.url && douyinCaptureTarget(new URL(activeTab.url));
-    const captureSummary = douyinTarget && (await getSettings()).enabledSites.includes('douyin');
+    const { enabledSites } = await getSettings();
+    const captureSummary = douyinTarget && enabledSites.includes('douyin');
     if (captureSummary) {
       setStatus({ kind: 'loading', label: t('douyinWaiting') });
     } else {
@@ -346,6 +347,7 @@ async function readCurrentTab(
         { waiting: t('douyinWaiting'), heading: t('douyinSummaryHeading'),
           close: t('closeClipperPanel'), name: t('extensionShortName') },
         fallbackSnapshot.url,
+        enabledSites.includes('juejin'),
       ],
     });
     if (capture?.result === 'ready') window.close();
