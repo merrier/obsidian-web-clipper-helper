@@ -1,10 +1,8 @@
 import {
   AlertCircle,
   CheckCircle2,
-  Mail,
   FileText,
   LoaderCircle,
-  MessageSquare,
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react';
@@ -22,7 +20,7 @@ import {
 import { normalizePageSnapshot, type PageSnapshot } from '../../shared/page-snapshot';
 import type { EnhancementStatus } from '../../shared/site-enhancements';
 import { canSnapshotUrl } from '../../shared/url';
-import { submitFeedback, type FeedbackDraft } from '../../shared/feedback';
+import { FeedbackPanel } from '../../shared/feedback-panel';
 import { openClipperForPage, douyinCaptureTarget } from '../../shared/douyin';
 import { getSettings } from '../../shared/storage';
 import { t } from '../../shared/i18n';
@@ -171,84 +169,6 @@ function EnhancementPanel({ status }: { status: EnhancementStatus }) {
           </div>
         ))}
       </dl>
-    </section>
-  );
-}
-
-const draftKey = 'email-feedback-draft';
-
-function emptyDraft(): FeedbackDraft {
-  return { id: crypto.randomUUID(), body: '', contact: '' };
-}
-
-function FeedbackPanel({ enhancement }: { enhancement: EnhancementStatus | null }) {
-  const [draft, setDraft] = useState<FeedbackDraft>(() => {
-    const saved = localStorage.getItem(draftKey);
-    return saved ? JSON.parse(saved) : emptyDraft();
-  });
-  const [sending, setSending] = useState(false);
-  const [status, setStatus] = useState('');
-  const inFlight = useRef(false);
-
-  const diagnostics = draft.diagnostics ?? {
-    version: browser.runtime.getManifest().version,
-    userAgent: navigator.userAgent,
-    language: browser.i18n.getUILanguage(),
-    enhancement: enhancement?.site
-      ? [enhancement.site, enhancement.enabled ? 'enabled' : 'disabled', enhancement.active ? 'active' : 'inactive'].join(' / ')
-      : undefined,
-  };
-
-  function edit(field: 'body' | 'contact', value: string) {
-    const next = { ...draft, [field]: value, id: crypto.randomUUID(), diagnostics: undefined };
-    setDraft(next);
-    localStorage.setItem(draftKey, JSON.stringify(next));
-    setStatus('');
-  }
-
-  async function send(event: React.FormEvent) {
-    event.preventDefault();
-    if (inFlight.current || !draft.body.trim()) return;
-    inFlight.current = true;
-    setSending(true);
-    const submission = { ...draft, diagnostics };
-    setDraft(submission);
-    localStorage.setItem(draftKey, JSON.stringify(submission));
-    const result = await submitFeedback(submission);
-    setStatus(result);
-    setSending(false);
-    inFlight.current = false;
-    if (result === 'feedbackSent') {
-      localStorage.removeItem(draftKey);
-      setDraft(emptyDraft());
-    }
-  }
-
-  return (
-    <section className="feedback-panel" aria-labelledby="feedback-title">
-      <div className="section-title">
-        <MessageSquare size={17} />
-        <h2 id="feedback-title">{t('reportMarkdownIssue')}</h2>
-      </div>
-      <form className="feedback-form" onSubmit={send}>
-        <label htmlFor="feedback-notes">{t('feedbackBody')}</label>
-        <textarea id="feedback-notes" className="feedback-textarea" rows={4} required
-          maxLength={5000} disabled={sending} value={draft.body}
-          onChange={event => edit('body', event.target.value)} />
-        <label htmlFor="feedback-contact">{t('feedbackContact')}</label>
-        <input id="feedback-contact" type="text" maxLength={254} disabled={sending}
-          value={draft.contact} onChange={event => edit('contact', event.target.value)} />
-        <details>
-          <summary>{t('feedbackDiagnostics')}</summary>
-          <p>{t('extensionShortName')} {diagnostics.version} · {diagnostics.language}</p>
-          <p>UA: {diagnostics.userAgent}</p>
-          {diagnostics.enhancement && <p>{t('enhancementTitle')} · {diagnostics.enhancement}</p>}
-        </details>
-        <button className="primary-button" type="submit" disabled={sending || !draft.body.trim()}>
-          <Mail size={16} /><span>{t(sending ? 'feedbackSending' : 'feedbackSend')}</span>
-        </button>
-        {status && <p role="status" className="feedback-status">{t(status)}</p>}
-      </form>
     </section>
   );
 }

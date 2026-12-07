@@ -295,5 +295,89 @@
   },
   "welcomeSaveBody": {
     "message": "Wait for the official clipping panel to open, review the content, then save it to Obsidian."
+  },
+  "compareRules": {
+    "message": "Compare clips and URL rules"
+  },
+  "clipBefore": {
+    "message": "Official clipper alone"
+  },
+  "clipAfter": {
+    "message": "With Helper"
+  },
+  "ruleTitle": {
+    "message": "URL regex (origin + path)"
+  },
+  "douyinQueryRules": {
+    "message": "On www.douyin.com, a numeric modal_id takes priority on any path. /?recommend=1 selects the current feed video."
+  },
+  "reportRule": {
+    "message": "Report a matching issue"
+  },
+  "closeRule": {
+    "message": "Close"
+  },
+  "rulePrompt": {
+    "message": "Share a sanitized URL and explain what was missed or matched incorrectly."
+  },
+  "wechatBefore": {
+    "message": "Lazy images may appear as placeholders."
+  },
+  "wechatAfter": {
+    "message": "Use the actual image URLs for lazy-loaded article images."
+  },
+  "bytetechBefore": {
+    "message": "Embedded document text and images can be missing."
+  },
+  "bytetechAfter": {
+    "message": "Bring embedded Feishu paragraphs, code and images into the article."
+  },
+  "feishuBefore": {
+    "message": "Long documents may clip only nearby blocks."
+  },
+  "feishuAfter": {
+    "message": "Scroll through long documents on click and assemble blocks in order."
+  },
+  "zhihuBefore": {
+    "message": "Other answers may slip in or text between images may disappear."
+  },
+  "zhihuAfter": {
+    "message": "Clip the linked answer only and keep text between images."
+  },
+  "claudeDocsBefore": {
+    "message": "Numbered instructions may lose their contents."
+  },
+  "claudeDocsAfter": {
+    "message": "Keep each step’s heading and instructions together."
+  },
+  "quartoMathBefore": {
+    "message": "Rendered equations may leave blank spaces."
+  },
+  "quartoMathAfter": {
+    "message": "Recover LaTeX from the textbook’s MathJax equations."
+  },
+  "scienceDirectBefore": {
+    "message": "Figures may appear without captions."
+  },
+  "scienceDirectAfter": {
+    "message": "Keep figure captions and single-letter math symbols in them."
+  },
+  "xiaohongshuBefore": {
+    "message": "Other notes, duplicate photos or the wrong date can appear."
+  },
+  "xiaohongshuAfter": {
+    "message": "Keep the current photo note, original photo order and publication time, removing duplicates."
+  },
+  "douyinBefore": {
+    "message": "The AI summary may be missing or unfinished."
+  },
+  "douyinAfter": {
+    "message": "Open available AI summaries, wait for completion and keep headings and lists."
+  },
+  "juejinBefore": {
+    "message": "Tags outside the article may be omitted."
+  },
+  "juejinAfter": {
+    "message": "Append unique tags in order, such as #JavaScript #CSS."
   }
 }

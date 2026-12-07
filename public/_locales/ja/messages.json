@@ -295,5 +295,89 @@
   },
   "welcomeSaveBody": {
     "message": "ページの準備が終わると公式のクリップパネルが開きます。内容を確認し、Obsidian に保存してください。"
+  },
+  "compareRules": {
+    "message": "剪藏結果と URL ルール"
+  },
+  "clipBefore": {
+    "message": "公式のみ"
+  },
+  "clipAfter": {
+    "message": "ヘルパー併用"
+  },
+  "ruleTitle": {
+    "message": "URL 正規表現（オリジンとパス）"
+  },
+  "douyinQueryRules": {
+    "message": "同じホストでは全パスで数字の modal_id が優先されます。/?recommend=1 は表示中のおすすめ動画に対応します。"
+  },
+  "reportRule": {
+    "message": "URL の問題を報告"
+  },
+  "closeRule": {
+    "message": "閉じる"
+  },
+  "rulePrompt": {
+    "message": "機密情報を除いた URL と、対象外や誤判定の内容を記入してください。"
+  },
+  "wechatBefore": {
+    "message": "遅延読み込み画像が空欄になることがあります。"
+  },
+  "wechatAfter": {
+    "message": "本文の遅延読み込み画像に実際の画像 URL を使います。"
+  },
+  "bytetechBefore": {
+    "message": "埋め込み文書の段落や画像が抜ける場合があります。"
+  },
+  "bytetechAfter": {
+    "message": "埋め込み文書の段落、コード、画像を本文にまとめます。"
+  },
+  "feishuBefore": {
+    "message": "長い文書では表示範囲付近しか保存されない場合があります。"
+  },
+  "feishuAfter": {
+    "message": "クリック後に長い文書をスクロールし、ブロックを順にまとめます。"
+  },
+  "zhihuBefore": {
+    "message": "他の回答が混ざったり、画像間の文章が抜けたりします。"
+  },
+  "zhihuAfter": {
+    "message": "リンク先の回答だけを対象にし、画像間の文章を残します。"
+  },
+  "claudeDocsBefore": {
+    "message": "手順の番号だけが残る場合があります。"
+  },
+  "claudeDocsAfter": {
+    "message": "各手順の見出しと説明を一緒に残します。"
+  },
+  "quartoMathBefore": {
+    "message": "数式が空白になる場合があります。"
+  },
+  "quartoMathAfter": {
+    "message": "教材の MathJax 数式から LaTeX を取り出します。"
+  },
+  "scienceDirectBefore": {
+    "message": "図の説明が抜ける場合があります。"
+  },
+  "scienceDirectAfter": {
+    "message": "図の説明とその中の 1 文字の数式記号を残します。"
+  },
+  "xiaohongshuBefore": {
+    "message": "別の投稿や重複画像が混ざり、日時がずれる場合があります。"
+  },
+  "xiaohongshuAfter": {
+    "message": "現在の投稿だけを保存し、画像の順序と公開日時を保って重複を除きます。"
+  },
+  "douyinBefore": {
+    "message": "AI 要約が未完成か、保存されない場合があります。"
+  },
+  "douyinAfter": {
+    "message": "対応動画の AI 要約を開き、完成を待って見出しとリストを残します。"
+  },
+  "juejinBefore": {
+    "message": "本文外のタグが抜ける場合があります。"
+  },
+  "juejinAfter": {
+    "message": "重複を除き、元の順に #JavaScript #CSS などを末尾に追加します。"
   }
 }

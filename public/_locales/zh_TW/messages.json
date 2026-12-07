@@ -295,5 +295,89 @@
   },
   "welcomeSaveBody": {
     "message": "等助手整理完網頁，官方剪藏面板會自動開啟。確認內容後，儲存到 Obsidian。"
+  },
+  "compareRules": {
+    "message": "查看剪藏對照與比對規則"
+  },
+  "clipBefore": {
+    "message": "僅用官方擴充功能"
+  },
+  "clipAfter": {
+    "message": "搭配助手"
+  },
+  "ruleTitle": {
+    "message": "網址正規表示式（含通訊協定、網域和路徑）"
+  },
+  "douyinQueryRules": {
+    "message": "同網域下任意路徑可用 modal_id（純數字）指定影片，優先於路徑。首頁 /?recommend=1 比對目前推薦影片。"
+  },
+  "reportRule": {
+    "message": "回報比對問題"
+  },
+  "closeRule": {
+    "message": "關閉"
+  },
+  "rulePrompt": {
+    "message": "請填寫移除敏感資訊的範例網址，說明漏判或誤判情況。"
+  },
+  "wechatBefore": {
+    "message": "延遲載入的圖片可能只剩佔位圖。"
+  },
+  "wechatAfter": {
+    "message": "讀取內文圖片的實際網址，補回延遲載入的圖片。"
+  },
+  "bytetechBefore": {
+    "message": "內嵌文件的段落和圖片可能遺失。"
+  },
+  "bytetechAfter": {
+    "message": "將內嵌飛書文件的段落、程式碼與圖片整理成內文。"
+  },
+  "feishuBefore": {
+    "message": "長文件可能只擷取到畫面附近的段落。"
+  },
+  "feishuAfter": {
+    "message": "點選助手後捲動擷取長文件，依序組合內容區塊。"
+  },
+  "zhihuBefore": {
+    "message": "可能混入其他回答，或漏掉圖片之間的文字。"
+  },
+  "zhihuAfter": {
+    "message": "只擷取連結指向的回答，保留圖片間的文字。"
+  },
+  "claudeDocsBefore": {
+    "message": "分步教學可能只留下編號，缺少步驟內容。"
+  },
+  "claudeDocsAfter": {
+    "message": "保留教學每個步驟的標題與說明。"
+  },
+  "quartoMathBefore": {
+    "message": "網頁上的公式在筆記中可能變成空白。"
+  },
+  "quartoMathAfter": {
+    "message": "擷取教材中 MathJax 公式的 LaTeX 原始碼。"
+  },
+  "scienceDirectBefore": {
+    "message": "論文插圖可能只有圖片，缺少圖說。"
+  },
+  "scienceDirectAfter": {
+    "message": "保留論文插圖的圖說與其中的單字母數學符號。"
+  },
+  "xiaohongshuBefore": {
+    "message": "可能混入其他筆記、重複圖片或錯誤的發佈時間。"
+  },
+  "xiaohongshuAfter": {
+    "message": "只擷取目前圖文筆記，依原順序去除重複圖片並校正發佈時間。"
+  },
+  "douyinBefore": {
+    "message": "側欄的 AI 摘要可能尚未產生，或未被擷取。"
+  },
+  "douyinAfter": {
+    "message": "影片支援 AI 摘要時，自動開啟並等候完成，保留標題與清單。"
+  },
+  "juejinBefore": {
+    "message": "內文結束後，文末標籤可能被略過。"
+  },
+  "juejinAfter": {
+    "message": "依原順序去除重複標籤，在文末加入 #JavaScript #CSS 等標籤。"
   }
 }

@@ -295,5 +295,89 @@
   },
   "welcomeSaveBody": {
     "message": "等助手整理完网页，官方剪藏面板会自动打开。核对内容后，点击保存到 Obsidian。"
+  },
+  "compareRules": {
+    "message": "对比剪藏效果与匹配规则"
+  },
+  "clipBefore": {
+    "message": "仅用官方插件"
+  },
+  "clipAfter": {
+    "message": "搭配助手"
+  },
+  "ruleTitle": {
+    "message": "网址正则（域名和路径，含协议）"
+  },
+  "douyinQueryRules": {
+    "message": "同域名下任意路径也可用 modal_id（纯数字）指定视频，优先于路径。首页 /?recommend=1 匹配当前推荐视频。"
+  },
+  "reportRule": {
+    "message": "反馈匹配问题"
+  },
+  "closeRule": {
+    "message": "关闭"
+  },
+  "rulePrompt": {
+    "message": "请填写脱敏后的示例网址，说明哪里漏匹配或误匹配了。"
+  },
+  "wechatBefore": {
+    "message": "延迟加载的图片可能只剩占位图。"
+  },
+  "wechatAfter": {
+    "message": "读取公众号正文图片的实际地址，修复懒加载缺图。"
+  },
+  "bytetechBefore": {
+    "message": "内嵌文档的段落和图片可能丢失。"
+  },
+  "bytetechAfter": {
+    "message": "把内嵌飞书文档中的段落、代码和图片整理为正文。"
+  },
+  "feishuBefore": {
+    "message": "长文档可能只剪到屏幕附近的段落。"
+  },
+  "feishuAfter": {
+    "message": "点击助手后滚动采集长文档，按顺序拼接内容块。"
+  },
+  "zhihuBefore": {
+    "message": "可能混入其他回答，或漏掉图片之间的文字。"
+  },
+  "zhihuAfter": {
+    "message": "只剪链接指向的回答，保留图片之间的文字。"
+  },
+  "claudeDocsBefore": {
+    "message": "分步教程可能只留下编号，缺少步骤内容。"
+  },
+  "claudeDocsAfter": {
+    "message": "保留分步教程中每一步的标题和说明。"
+  },
+  "quartoMathBefore": {
+    "message": "网页里显示的公式在笔记中可能变成空白。"
+  },
+  "quartoMathAfter": {
+    "message": "提取教材中 MathJax 公式的 LaTeX 源码。"
+  },
+  "scienceDirectBefore": {
+    "message": "论文插图可能只有图片，缺少图注。"
+  },
+  "scienceDirectAfter": {
+    "message": "让论文插图带上图注，保留图注中的单字母数学符号。"
+  },
+  "xiaohongshuBefore": {
+    "message": "可能混入其他笔记、重复图片或错误的发布时间。"
+  },
+  "xiaohongshuAfter": {
+    "message": "只剪当前图文笔记，按原序去重图片并校正发布时间。"
+  },
+  "douyinBefore": {
+    "message": "侧栏里的 AI 总结可能尚未生成，或未被收录。"
+  },
+  "douyinAfter": {
+    "message": "视频支持 AI 总结时，自动打开并等生成完，保留标题和列表。"
+  },
+  "juejinBefore": {
+    "message": "正文结束后，文末标签可能被略过。"
+  },
+  "juejinAfter": {
+    "message": "按原顺序去重文末标签，追加为 #JavaScript #CSS 等笔记标签。"
   }
 }
