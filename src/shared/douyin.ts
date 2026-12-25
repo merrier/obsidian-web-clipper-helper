@@ -6,9 +6,50 @@ export function douyinCaptureTarget(url: URL): string | null {
 }
 
 // Injected into the active tab. Keep all dependencies inside the function.
-export async function openClipperForPage(target: string | null, labels: { waiting: string; heading: string; close: string; name: string }, expectedUrl: string, includeJuejinTags = false): Promise<string> {
+export async function openClipperForPage(target: string | null, labels: { waiting: string; heading: string; close: string; name: string }, expectedUrl: string, includeJuejinTags = false, includeBytetech = false): Promise<string> {
+  async function isCurrentTab() {
+    const { chrome } = globalThis as typeof globalThis & {
+      chrome: { runtime: { sendMessage(message: { type: string }): Promise<boolean> } };
+    };
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      if (await chrome.runtime.sendMessage({ type: 'clipper:is-current' })) return true;
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    return false;
+  }
+
   if (location.href !== expectedUrl) return 'pageChanged';
   if (document.querySelector('[data-clipper-prep-panel-close]')) return 'alreadyOpen';
+  if (includeBytetech && location.hostname === 'bytetech.info' && location.pathname.startsWith('/articles/')) {
+    const articlePath = location.pathname;
+    const sameArticle = () => location.pathname === articlePath;
+    for (let attempt = 0; attempt < 420; attempt += 1) {
+      if (!sameArticle()) return 'pageChanged';
+      if (document.querySelector('[data-clipper-prep-panel-close]')) return 'alreadyOpen';
+      const mirror = document.querySelector('article#obsidian-clipper-extended-bytetech-article[data-bytetech-collected]');
+      if (mirror?.childElementCount) {
+        if (!(await isCurrentTab()) || !sameArticle()) return 'pageChanged';
+        if (document.querySelector('[data-clipper-prep-panel-close]')) return 'alreadyOpen';
+        // Isolate one snapshot from the shadow DOM copy and recommendation lists.
+        const snapshot = document.createElement('article');
+        snapshot.className = 'instapaper_body';
+        snapshot.style.cssText = 'position:fixed;left:-10000px;top:0';
+        snapshot.append(...Array.from(mirror.children, node => node.cloneNode(true)));
+        document.body.prepend(snapshot);
+        const selection = window.getSelection();
+        // The official clipper prioritizes selected HTML. Respect an existing user selection.
+        if (selection?.isCollapsed) {
+          const range = document.createRange();
+          range.selectNodeContents(snapshot);
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        return openArticlePanel(snapshot, sameArticle);
+      }
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    return 'pageScriptUnavailable';
+  }
   if (target === null) return openStandardPanel();
 
   const active = '[data-e2e="feed-active-video"][data-e2e-vid]';
@@ -71,6 +112,8 @@ export async function openClipperForPage(target: string | null, labels: { waitin
     status.remove();
   }
   if (!summary) return 'douyinTimeout';
+  if (!(await isCurrentTab()) || !current()) return 'pageChanged';
+  if (document.querySelector('[data-clipper-prep-panel-close]')) return 'alreadyOpen';
   const article = document.createElement('article');
   article.className = 'instapaper_body';
   article.style.cssText = 'position:fixed;left:-10000px;top:0';
@@ -87,25 +130,32 @@ export async function openClipperForPage(target: string | null, labels: { waitin
   heading.textContent = labels.heading;
   article.append(paragraph, heading, ...Array.from(summary.children, node => node.cloneNode(true)));
   document.body.prepend(article);
+  return openArticlePanel(article, current);
 
-  const panel = openPanel(cleanup);
-  const excluded = Array.from(document.body.children).filter(node =>
-    node !== article && !node.matches('script,style,link') && !node.hasAttribute('data-print-layout'));
-  for (const node of excluded) node.setAttribute('data-print-layout', 'hide');
-  const timer = window.setInterval(() => {
-    if (!current() || !panel.isConnected) cleanup();
-  }, 350);
-  function cleanup() {
-    clearInterval(timer);
-    article.remove();
-    panel.remove();
-    for (const node of excluded) {
-      if (node.getAttribute('data-print-layout') === 'hide') node.removeAttribute('data-print-layout');
+  function openArticlePanel(article: HTMLElement, isCurrent: () => boolean) {
+    const panel = openPanel(cleanup);
+    const excluded = Array.from(document.body.children).filter(node =>
+      node !== article && !node.matches('script,style,link') && !node.hasAttribute('data-print-layout'));
+    for (const node of excluded) node.setAttribute('data-print-layout', 'hide');
+    const timer = window.setInterval(() => {
+      if (!isCurrent() || !panel.isConnected) cleanup();
+    }, 350);
+    function cleanup() {
+      clearInterval(timer);
+      const selection = window.getSelection();
+      if (selection && article.contains(selection.anchorNode)) selection.removeAllRanges();
+      article.remove();
+      panel.remove();
+      for (const node of excluded) {
+        if (node.getAttribute('data-print-layout') === 'hide') node.removeAttribute('data-print-layout');
+      }
     }
+    return 'ready';
   }
-  return 'ready';
 
-  function openStandardPanel() {
+  async function openStandardPanel() {
+    if (!(await isCurrentTab()) || location.href !== expectedUrl) return 'pageChanged';
+    if (document.querySelector('[data-clipper-prep-panel-close]')) return 'alreadyOpen';
     // Juejin renders the current post's tags outside the article.
     const post = includeJuejinTags && location.hostname === 'juejin.cn' && location.pathname.match(/^\/post\/(\d+)\/?$/);
     let tagLine: HTMLElement | undefined;

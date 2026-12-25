@@ -422,7 +422,7 @@ async function applyBytetechSourceEnhancement(markdownLinksEnabled: boolean): Pr
     bytetechSourceCollectionPromise = postBytetechArticleFromSourceFrame(undefined, undefined, undefined, {
       maxScrollSteps: shouldCollectFullArticle ? 160 : 0,
       preserveMarkdownLinks: markdownLinksEnabled,
-      waitMs: shouldCollectFullArticle ? 70 : 0,
+      waitMs: shouldCollectFullArticle ? 200 : 0,
     })
       .then((status) => {
         if (shouldCollectFullArticle && status.active) {

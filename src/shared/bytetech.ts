@@ -126,6 +126,7 @@ export interface BytetechArticlePayload {
   title: string;
   sourceUrl: string;
   blocks: BytetechArticleBlock[];
+  collected?: boolean;
 }
 
 interface BytetechArticleMessage {
@@ -281,6 +282,13 @@ export function installBytetechArticleReceiver(win: Window = window, doc: Docume
     }
 
     const payload = normalizeBytetechArticlePayloadForPage(doc, message.payload);
+    // A heading jump may remount the same document and send a shorter viewport.
+    const previous = findLightDomMirrorArticle(doc);
+    if (previous?.dataset.bytetechCollected &&
+        getLarkDocumentToken(previous.getAttribute(SOURCE_URL_ATTR) ?? '') === getLarkDocumentToken(payload.sourceUrl) &&
+        getMirrorBlockCount(previous) > payload.blocks.length) {
+      return;
+    }
     renderBytetechArticlePayload(doc, payload);
     postBytetechMainWorldRender(win, payload);
   });
@@ -298,11 +306,8 @@ export async function postBytetechArticleFromSourceFrame(
 ): Promise<EnhancementStatus> {
   const title = getLarkDocumentTitle(doc);
   const initialBlocks = await collectVisibleLarkBlocksWithResolvedImages(doc, win, options);
-  const initialPayload = mergeSourceFrameBlocks(sourceUrl, title, initialBlocks);
-
-  if (initialPayload.blocks.length > 0) {
-    postArticlePayload(win, doc, initialPayload);
-  }
+  // Keep the first viewport for merging, but only publish after the scroll pass.
+  mergeSourceFrameBlocks(sourceUrl, title, initialBlocks);
 
   const collectedPayload = await collectBytetechLarkArticlePayload(win, doc, sourceUrl, options);
   const payload = mergeSourceFrameBlocks(sourceUrl, collectedPayload.title || title, collectedPayload.blocks, {
@@ -310,7 +315,7 @@ export async function postBytetechArticleFromSourceFrame(
   });
 
   if (payload.blocks.length > 0) {
-    postArticlePayload(win, doc, payload);
+    postArticlePayload(win, doc, { ...payload, collected: options.maxScrollSteps !== 0 });
   }
 
   return {
@@ -333,7 +338,6 @@ export async function collectBytetechLarkArticlePayload(
   options: BytetechCollectOptions = {},
 ): Promise<BytetechArticlePayload> {
   const blocksById = new Map<string, BytetechArticleBlock>();
-  const scrollContainer = findLarkScrollContainer(doc);
   const maxScrollSteps = options.maxScrollSteps ?? 80;
   const waitMs = options.waitMs ?? 90;
   const waitForRender =
@@ -342,7 +346,6 @@ export async function collectBytetechLarkArticlePayload(
       new Promise<void>((resolve) => {
         win.setTimeout(resolve, milliseconds);
       }));
-  const originalScrollTop = scrollContainer?.scrollTop ?? 0;
 
   await waitForLarkBlocks(doc, waitForRender, waitMs);
 
@@ -354,14 +357,25 @@ export async function collectBytetechLarkArticlePayload(
     };
   }
 
+  // Embedded documents can mount their scroll container with the first virtualized blocks.
+  await waitForRender(300);
+  let scrollContainer = findLarkScrollContainer(doc);
+  for (let retry = 0; !scrollContainer && retry < 10; retry += 1) {
+    await waitForRender(Math.max(waitMs, 100));
+    scrollContainer = findLarkScrollContainer(doc);
+  }
+  const originalScrollTop = scrollContainer?.scrollTop ?? 0;
   if (scrollContainer) {
     scrollContainer.scrollTop = 0;
     await waitForRender(waitMs);
   }
 
+  let settledAtEnd = false;
+  let blockOrder: string[] = [];
   for (let step = 0; step < maxScrollSteps; step += 1) {
     const visibleBlocks = await collectVisibleLarkBlocksWithResolvedImages(doc, win, options);
 
+    blockOrder = mergeBlockOrderWithAnchors(blockOrder, visibleBlocks.map(block => block.id));
     visibleBlocks.forEach((block) => {
       blocksById.set(block.id, block);
     });
@@ -378,22 +392,40 @@ export async function collectBytetechLarkArticlePayload(
     );
 
     if (nextScrollTop <= currentScrollTop || currentScrollTop >= maxScrollTop - 8) {
-      break;
+      if (settledAtEnd) break;
+      // A virtualized document may extend its scroll range after rendering the last viewport.
+      settledAtEnd = true;
+      await waitForRender(Math.max(waitMs, 1200));
+      continue;
     }
 
+    settledAtEnd = false;
     scrollContainer.scrollTop = nextScrollTop;
     scrollContainer.dispatchEvent(new Event('scroll', { bubbles: false }));
     await waitForRender(waitMs);
   }
 
   if (scrollContainer) {
+    // Delayed layout can skip blocks on the way down. Recheck overlapping
+    // viewports on the way back, inserting late blocks beside known neighbors.
+    const stride = Math.max(420, scrollContainer.clientHeight * 0.6);
+    let top = scrollContainer.scrollHeight - scrollContainer.clientHeight;
+    for (let step = 0; step < maxScrollSteps; step += 1) {
+      scrollContainer.scrollTop = top;
+      await waitForRender(waitMs);
+      const batch = await collectVisibleLarkBlocksWithResolvedImages(doc, win, options);
+      blockOrder = mergeBlockOrderWithAnchors(blockOrder, batch.map(block => block.id));
+      for (const block of batch) blocksById.set(block.id, block);
+      if (top <= 0) break;
+      top = Math.max(0, top - stride);
+    }
     scrollContainer.scrollTop = originalScrollTop;
   }
 
   return {
     title: getLarkDocumentTitle(doc),
     sourceUrl,
-    blocks: Array.from(blocksById.values()),
+    blocks: blockOrder.map(id => blocksById.get(id)!),
   };
 }
 
@@ -643,6 +675,7 @@ function postBytetechMainWorldMessage(win: Window, message: BytetechMainWorldMes
 function populateMirrorArticle(doc: Document, article: HTMLElement, payload: BytetechArticlePayload): void {
   const renderableBlocks = getRenderableArticleBlocks(payload.blocks);
 
+  if (payload.collected) article.dataset.bytetechCollected = 'true';
   article.setAttribute(ENHANCED_ATTR, 'bytetech');
   article.setAttribute(SOURCE_URL_ATTR, payload.sourceUrl);
   article.setAttribute(BLOCK_COUNT_ATTR, String(renderableBlocks.length));
@@ -1779,7 +1812,11 @@ function getScrollableAncestors(element: HTMLElement): HTMLElement[] {
 }
 
 function chooseBestScrollContainer(candidates: Iterable<HTMLElement>): HTMLElement | null {
-  const uniqueCandidates = Array.from(new Set(candidates)).filter(isScrollable);
+  const scrollable = Array.from(new Set(candidates)).filter(isScrollable);
+  const vertical = scrollable.filter(element =>
+    /^(auto|scroll|overlay)$/.test(element.ownerDocument.defaultView?.getComputedStyle(element).overflowY ?? ''),
+  );
+  const uniqueCandidates = vertical.length ? vertical : scrollable;
 
   return (
     uniqueCandidates.sort((left, right) => {
@@ -1792,7 +1829,7 @@ function chooseBestScrollContainer(candidates: Iterable<HTMLElement>): HTMLEleme
 }
 
 function getScrollRange(element: HTMLElement): number {
-  return Math.max(element.scrollHeight - element.clientHeight, element.scrollWidth - element.clientWidth);
+  return element.scrollHeight - element.clientHeight;
 }
 
 function getBlockId(block: HTMLElement, fallbackIndex: number): string {

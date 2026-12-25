@@ -7,6 +7,7 @@ describe('Douyin capture', () => {
   const url = new URL('https://www.douyin.com/search/example?modal_id=' + id);
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.stubGlobal('chrome', { runtime: { sendMessage: vi.fn().mockResolvedValue(true) } });
     vi.stubGlobal('location', url);
     document.body.innerHTML = `<div data-e2e="feed-active-video" data-e2e-vid="${id}"><button class="ai-douyin-entry"></button></div>`;
   });
@@ -15,6 +16,34 @@ describe('Douyin capture', () => {
     document.body.replaceChildren();
     vi.unstubAllGlobals();
     vi.useRealTimers();
+  });
+
+  it('keeps the official iframe closed while a different tab is active', async () => {
+    const sendMessage = vi.fn().mockResolvedValue(false);
+    vi.stubGlobal('chrome', { runtime: { sendMessage } });
+    const opening = openClipperForPage(null, labels, location.href);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(document.querySelector('iframe')).toBeNull();
+    sendMessage.mockResolvedValue(true);
+    await vi.advanceTimersByTimeAsync(250);
+    expect(await opening).toBe('ready');
+  });
+
+  it('isolates one complete ByteTech article from the source frame and recommendations', async () => {
+    vi.stubGlobal('location', new URL('https://bytetech.info/articles/123'));
+    document.body.innerHTML = '<main><tt-docs-component></tt-docs-component><aside>Related</aside></main>';
+    const opening = openClipperForPage(null, labels, location.href, false, true);
+    expect(document.querySelector('iframe')).toBeNull();
+    document.querySelector('main')!.insertAdjacentHTML('afterbegin',
+      '<article id="obsidian-clipper-extended-bytetech-article" data-bytetech-collected><p>Start</p><p>End</p></article>');
+    await vi.advanceTimersByTimeAsync(100);
+    expect(await opening).toBe('ready');
+    expect(document.querySelector('main')?.dataset.printLayout).toBe('hide');
+    expect(window.getSelection()?.toString()).toBe('StartEnd');
+    document.querySelector<HTMLButtonElement>('[data-clipper-prep-panel-close]')!.click();
+    expect(window.getSelection()?.toString()).toBe('');
+    expect(document.querySelector('.instapaper_body')).toBeNull();
+    expect(document.querySelector('main')?.dataset.printLayout).toBeUndefined();
   });
 
   it('opens one panel for an ordinary page and excludes it from the clip', async () => {

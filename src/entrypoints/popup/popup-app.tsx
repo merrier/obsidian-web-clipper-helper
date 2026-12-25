@@ -268,6 +268,7 @@ async function readCurrentTab(
           close: t('closeClipperPanel'), name: t('extensionShortName') },
         fallbackSnapshot.url,
         enabledSites.includes('juejin'),
+        enabledSites.includes('bytetech'),
       ],
     });
     if (capture?.result === 'ready') window.close();

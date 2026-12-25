@@ -12,7 +12,14 @@ export default defineBackground({
       }
     });
 
-    browser.runtime.onMessage.addListener((message) => {
+    browser.runtime.onMessage.addListener((message, sender) => {
+      if (message?.type === 'clipper:is-current' && sender.tab?.id !== undefined && sender.frameId === 0) {
+        // Match the official clipper's background query, including its window context.
+        const tabId = sender.tab.id;
+        return browser.tabs.query({ active: true, currentWindow: true })
+          .then(([active]) => active?.id === tabId);
+      }
+
       if (isRuntimePingRequest(message)) {
         return Promise.resolve(createRuntimePong(message));
       }

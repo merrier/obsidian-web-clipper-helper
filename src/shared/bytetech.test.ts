@@ -685,6 +685,24 @@ describe('ByteTech article enhancement', () => {
     expect(lastPost.payload.blocks.map((block) => block.id)).toEqual(['p8', 'p9', 'p10', 'p11']);
   });
 
+  it('finds the article scroller when it mounts with the first blocks', async () => {
+    const sourceDoc = createDocument('<main></main>');
+    const scroller = sourceDoc.createElement('section');
+    setScrollMetrics(scroller, { scrollHeight: 1400, clientHeight: 400 });
+
+    const payload = await collectBytetechLarkArticlePayload(window, sourceDoc, LARK_SG_FRAME_URL, {
+      waitForRender: async () => {
+        if (!scroller.isConnected) sourceDoc.body.append(scroller);
+        const id = scroller.scrollTop > 0 ? 'end' : 'start';
+        scroller.innerHTML = `<div class="render-unit-wrapper"><div class="block docx-text-block"
+          data-block-type="text" data-record-id="${id}">${id}</div></div>`;
+      },
+    });
+
+    expect(payload.blocks.map(block => block.id)).toEqual(['start', 'end']);
+    expect(scroller.scrollTop).toBe(0);
+  });
+
   it('scrolls the rendered article container instead of unrelated scrollable side panels', async () => {
     const sourceDoc = createDocument(`
       <aside id="comments-panel">
